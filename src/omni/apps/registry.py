@@ -168,7 +168,8 @@ def _title_and_description(
             title = re.sub(r"^\W+|\s+$", "", m.group(1)).strip(" *`")
             heading_at = i
             break
-    if not title:
+    if not title or len(title) < 4 or title.lower() in {"or", "name", "readme"}:
+        # Heading was a fragment ("... or ...", a table header) -- humanise the directory.
         title = re.sub(r"[-_]+", " ", fallback).strip().title()
     block: list[str] = []
     for line in lines[heading_at + 1 :]:
