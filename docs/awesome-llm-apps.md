@@ -90,3 +90,6 @@ The script re-copies the source tree with the same exclusion rule
 (`omni.apps.registry.vendorable`), re-scans, and stamps the catalog with the new upstream
 commit. Review the catalog diff and the `third_party/` diff like any other change; if a ported
 pattern's upstream original changed, update `src/omni/scoring/` in the same PR.
+
+For the 157 projects grouped by what they *do* (their primary job, not their upstream
+folder), see [agents-by-function.md](agents-by-function.md).
