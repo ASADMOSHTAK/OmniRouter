@@ -26,6 +26,11 @@ workloads_app = typer.Typer(help="Workloads: segmentation, stats, merges.", no_a
 app.add_typer(workloads_app, name="workloads")
 sample_app = typer.Typer(help="Samples: stratified subsets and golden sets.", no_args_is_help=True)
 app.add_typer(sample_app, name="sample")
+apps_app = typer.Typer(
+    help="Vendored awesome-llm-apps projects as workloads (docs/awesome-llm-apps.md).",
+    no_args_is_help=True,
+)
+app.add_typer(apps_app, name="apps")
 
 
 def _show_version(value: bool) -> None:
@@ -391,6 +396,118 @@ def sample_show(sample_id: str) -> None:
             else ""
         )
         typer.echo("  request_ids: " + ", ".join(head) + more)
+
+
+# ----------------------------------------------------------------------------- apps
+
+
+def _apps_catalog():
+    from omni.apps import load_catalog
+
+    return load_catalog()
+
+
+@apps_app.command("list")
+def apps_list(
+    category: Annotated[
+        str | None, typer.Option(help="category filter (see --show-categories)")
+    ] = None,
+    search: Annotated[
+        str | None, typer.Option(help="substring match on title/path/capabilities")
+    ] = None,
+    show_categories: Annotated[
+        bool, typer.Option("--show-categories", help="list categories and exit")
+    ] = False,
+) -> None:
+    """List vendored awesome-llm-apps projects available as workload templates."""
+    from omni.apps import find_apps
+
+    catalog = _apps_catalog()
+    if show_categories:
+        counts: dict[str, int] = {}
+        for a in catalog.apps:
+            counts[a.category] = counts.get(a.category, 0) + 1
+        for name in sorted(counts):
+            typer.echo(f"{name:<18} {counts[name]}")
+        typer.echo(f"source commit: {catalog.source.get('commit', '?')}")
+        return
+    rows = find_apps(catalog.apps, category=category, search=search)
+    typer.echo(f"{'app_id':<58} {'category':<16} step_kind  title")
+    for a in rows:
+        typer.echo(
+            f"{a.app_id[:58]:<58} {a.category:<16} {a.suggested_step_kind:<10} {a.title[:60]}"
+        )
+    typer.echo(f"{len(rows)} app(s); source {str(catalog.source.get('commit', '?'))[:12]}")
+
+
+@apps_app.command("show")
+def apps_show(app_ref: str) -> None:
+    """Print one vendored app: path, entrypoints, deps, providers, workload hint."""
+    from omni.apps import AppsError, get_app, workload_hint
+
+    catalog = _apps_catalog()
+    try:
+        app = get_app(catalog.apps, app_ref)
+    except AppsError as e:
+        _fail(str(e))
+    typer.echo(f"{app.app_id}  ({app.category}, {app.upstream_url})")
+    typer.echo(f"  title: {app.title}")
+    typer.echo(f"  path:  third_party/awesome-llm-apps/{app.path}")
+    if app.description:
+        typer.echo(f"  {app.description}")
+    typer.echo(f"  entrypoints: {', '.join(app.entrypoints) or 'see README'}")
+    typer.echo(f"  manifests:   {', '.join(app.manifests) or '-'}")
+    typer.echo(f"  dependencies: {', '.join(app.dependencies[:20]) or '-'}")
+    typer.echo(f"  providers: {', '.join(app.providers) or 'unknown (heuristic)'}")
+    typer.echo(f"  workload hint: {workload_hint(app)}")
+
+
+@apps_app.command("export")
+def apps_export(app_ref: str) -> None:
+    """Emit one NormalizedRequest JSONL line for an app (redirect it, then ingest).
+
+    The line is a workload *template* (no response, no usage), not measured traffic.
+    """
+    from omni.apps import AppsError, app_to_request, get_app
+
+    try:
+        app = get_app(_apps_catalog().apps, app_ref)
+    except AppsError as e:
+        _fail(str(e))
+    typer.echo(app_to_request(app).model_dump_json())
+
+
+# ----------------------------------------------------------------------------- check
+
+
+@app.command("check")
+def check(
+    file: Annotated[Path, typer.Option("--file", help="JSON with messages/tools/response")],
+) -> None:
+    """Run the deterministic checkers (PR 9) on one candidate response. Offline, no DB.
+
+    File shape: {"messages": [...], "tools": [...],
+                 "response": {"content": ..., "tool_calls": [...]},
+                 "incumbent_response": {...} | null, "json_schema": {...} | null}
+    """
+    import json
+
+    from pydantic import ValidationError
+
+    from omni.scoring import CheckInput, overall, run_checkers
+
+    if not file.exists():
+        _fail(f"{file} does not exist")
+    try:
+        payload = CheckInput.model_validate(json.loads(file.read_text(encoding="utf-8")))
+    except (json.JSONDecodeError, ValidationError) as e:
+        _fail(f"invalid check file: {e}")
+    results = run_checkers(payload.context())
+    for r in results:
+        mark = "PASS" if r.passed else "FAIL"
+        typer.echo(f"{mark}  {r.checker:<20} score={r.score:.2f}  {r.detail}")
+    passed, score = overall(results)
+    typer.echo(f"{'PASS' if passed else 'FAIL'}  overall={score:.2f}")
 
 
 if __name__ == "__main__":  # pragma: no cover

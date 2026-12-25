@@ -9,4 +9,7 @@ useDefault = true
 description = "Known false positives"
 # prodenv.yml is a conda environment export; package pins like
 # "fastapi=0.112.2=py312haa95532_0" trip the generic-api-key rule.
-paths = ['''^prodenv\.yml$''']
+# Vendored awesome-llm-apps .env.example files are upstream placeholders by definition
+# (e.g. OPENAI_API_KEY=sk-your_openai_key_here); code files under third_party stay scanned.
+paths = ['''^prodenv\.yml$''', '''^third_party/awesome-llm-apps/.*\.env\.example$''']
+regexes = ['''sk-your_openai_key_here''']

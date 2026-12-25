@@ -266,7 +266,9 @@ def test_cli_list_rename_merge_segment(env):
     runner = CliRunner()
     r = runner.invoke(app, ["ingest", "--from", str(FIXTURE)])
     assert r.exit_code == 0 and "new workloads:" in r.output
-    r = runner.invoke(app, ["workloads", "refresh"])
+    # --days wide: the fixture is fixed-date (2026-10-30) and refresh windows are trailing
+    # from wall-clock "now", so the default 30d window eventually excludes every request.
+    r = runner.invoke(app, ["workloads", "refresh", "--days", "3650"])
     assert r.exit_code == 0 and "refreshed 9 workloads" in r.output
     r = runner.invoke(app, ["workloads", "list", "--sort", "volume"])
     assert r.exit_code == 0, r.output

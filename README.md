@@ -71,6 +71,8 @@ aggregator, or a hosted inference marketplace.
 | Ingest: JSONL import, redaction, content by reference | done (PR 4) | `omni ingest --from FILE.jsonl` |
 | Workload fingerprinting and segmentation | done (PR 5) | `omni workloads list`, `segment`, `refresh`, `rename`, `merge` |
 | Stratified samples and golden sets | done (PR 6) | `omni sample create`, `list`, `show` |
+| Vendored awesome-llm-apps collection (157 apps) as workload templates | done | `omni apps list`, `show`, `export` |
+| Deterministic scoring checkers + blind position-swapped panel judge | done (PR 9/10 core) | `omni check --file`, `omni.scoring` |
 | Shadow replay | next (PR 7) | `omni replay` |
 | Shadow replay, scoring, recommendation | PRs 7–11 | `omni replay`, `omni score`, `omni recommend` |
 | Collectors, observe-only sidecar, policy compiler, receipts | PRs 12–15 | |
@@ -104,9 +106,13 @@ Keys are never stored by this code and never committed; see `.env.example`.
 
 ```
 src/omni/            v2: the `omni` package and CLI (models, db, migrations; more per PR)
+src/omni/apps/       registry + workload templates for the vendored awesome-llm-apps tree
+src/omni/scoring/    deterministic checkers + blind panel judge (PRs 9-10 core)
 tests/               v2 tests (offline)
 docs/ROADMAP.md      the PR-by-PR build plan and conventions
 docs/adr/            architecture decision records
+docs/awesome-llm-apps.md  how upstream was vendored and which of its patterns were ported
+third_party/awesome-llm-apps/  pinned source snapshot of Shubhamsaboo/awesome-llm-apps (Apache-2.0)
 serverRouter/        v1 router (FastAPI gateway with a benchmark-lookup smart router, 2025)
 testLib/             v1 integration tests (need live provider keys)
 docs/v1/README.md    how to run v1
@@ -117,6 +123,16 @@ Gemini and Together with a six-category "smart router" that ranked models by pub
 scores. It is kept as reference while v2 is built; its reusable pieces (the cross-provider
 function registry, the decision-trace idea) are ported as the matching v2 features land, and
 the rest is retired, one PR at a time. See [docs/v1/README.md](docs/v1/README.md) to run it.
+
+## awesome-llm-apps, merged
+
+The [awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps) collection
+(Apache-2.0, pinned at `4e7cb56`) is vendored under `third_party/awesome-llm-apps/` and
+indexed by `omni apps`: each of its 157 projects is a workload template you can export and
+ingest (`omni apps list --category rag`), and its LLM Panel /
+Mixture-of-Agents / claim-verifier / Notary patterns are ported into `omni.scoring`
+(checkers + position-swapped panel judge). Provenance, exclusions and the refresh script are
+in [docs/awesome-llm-apps.md](docs/awesome-llm-apps.md) and ADR 0008.
 
 ## Contributing
 

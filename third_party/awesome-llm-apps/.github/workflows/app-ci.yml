@@ -1,0 +1,394 @@
+name: App CI & Repo Hygiene
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    name: repo hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run repository hygiene checks
+        run: python3 .github/scripts/repo_hygiene_check.py
+
+      - name: Verify adaptive README banners match their source artwork
+        run: |
+          python3 .github/scripts/build_readme_banners.py
+          git diff --exit-code --stat -- docs/gallery/adaptive
+
+  app-unit-tests:
+    name: python (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MPLBACKEND: Agg
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: always-on-hn-briefing
+            working_dir: always_on_agents/always_on_hn_briefing_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: always_on_agents/always_on_hn_briefing_agent/requirements.txt
+            extra_deps: pytest httpx
+            pythonpath: ".."
+            command: pytest tests/unit -v
+
+          - name: release-radar-agent
+            working_dir: always_on_agents/release_radar_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: always_on_agents/release_radar_agent/requirements.txt
+            extra_deps: pytest httpx
+            pythonpath: "../.."
+            command: pytest tests/unit -v
+
+          - name: openai-remote-mcp-bridge
+            working_dir: mcp_ai_agents/openai_remote_mcp_bridge
+            python_version: "3.11"
+            installer: pip
+            cache_file: mcp_ai_agents/openai_remote_mcp_bridge/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v
+
+          - name: insurance-claim-live-agent-py
+            working_dir: voice_ai_agents/insurance_claim_live_agent_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: voice_ai_agents/insurance_claim_live_agent_team/requirements.txt
+            extra_deps: pytest httpx
+            pythonpath: "."
+            command: pytest tests -v
+
+          - name: earnings-call-analyst-agent
+            working_dir: advanced_ai_agents/single_agent_apps/earnings_call_analyst_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/single_agent_apps/earnings_call_analyst_agent/requirements.txt
+            extra_deps: httpx
+            pythonpath: ".."
+            command: pytest -v
+
+          - name: ai-agent-governance
+            working_dir: advanced_ai_agents/single_agent_apps/ai_agent_governance
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/single_agent_apps/ai_agent_governance/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v
+
+          - name: devpulse-ai
+            working_dir: advanced_ai_agents/multi_agent_apps/devpulse_ai
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/devpulse_ai/requirements.txt
+            extra_deps: ""
+            pythonpath: "."
+            command: python verify.py
+
+          - name: mixture-of-agents
+            working_dir: starter_ai_agents/mixture_of_agents
+            python_version: "3.11"
+            installer: pip
+            cache_file: starter_ai_agents/mixture_of_agents/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-health-fitness-agent
+            working_dir: advanced_ai_agents/single_agent_apps/ai_health_fitness_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/single_agent_apps/ai_health_fitness_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-recruitment-agent-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_recruitment_agent_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_recruitment_agent_team/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-seo-audit-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_seo_audit_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_seo_audit_team/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-speech-trainer-agent
+            working_dir: advanced_ai_agents/multi_agent_apps/ai_speech_trainer_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/ai_speech_trainer_agent/requirements.txt
+            extra_deps: pytest httpx
+            pythonpath: "backend"
+            command: python -m pytest -v backend
+
+          - name: ai-breakup-recovery-agent
+            working_dir: starter_ai_agents/ai_breakup_recovery_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: starter_ai_agents/ai_breakup_recovery_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v test_gemini_model.py
+
+          - name: multimodal-coding-agent-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/multimodal_coding_agent_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/multimodal_coding_agent_team/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v test_gemini_model.py
+
+          - name: gemini-agentic-rag
+            working_dir: rag_tutorials/gemini_agentic_rag
+            python_version: "3.11"
+            installer: pip
+            cache_file: rag_tutorials/gemini_agentic_rag/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v test_gemini_model.py
+
+          - name: ai-tic-tac-toe-agent
+            working_dir: advanced_ai_agents/autonomous_game_playing_agent_apps/ai_tic_tac_toe_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/autonomous_game_playing_agent_apps/ai_tic_tac_toe_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v test_gemini_model.py
+
+          - name: ai-travel-planner-backend
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_travel_planner_agent_team/backend
+            python_version: "3.12"
+            installer: uv
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_travel_planner_agent_team/backend/uv.lock
+            extra_deps: ""
+            pythonpath: "."
+            command: uv run --no-project --python 3.12 --with pytest pytest -v test_gemini_model.py
+          - name: ai-legal-agent-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_legal_agent_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_legal_agent_team/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v test_openai_model.py
+
+          - name: ai-pr-review-agent-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_pr_review_agent_team
+            python_version: "3.12"
+            installer: uv
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_pr_review_agent_team/uv.lock
+            extra_deps: ""
+            pythonpath: "."
+            command: uv run --frozen --python 3.12 pytest tests -v
+
+          - name: ai-email-gtm-outreach-agent
+            working_dir: advanced_ai_agents/multi_agent_apps/ai_email_gtm_outreach_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/ai_email_gtm_outreach_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v
+
+          - name: ai-financial-coach-agent
+            working_dir: advanced_ai_agents/multi_agent_apps/ai_financial_coach_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/ai_financial_coach_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-data-analysis-agent
+            working_dir: starter_ai_agents/ai_data_analysis_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: starter_ai_agents/ai_data_analysis_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: ai-competitor-intelligence-agent-team
+            working_dir: advanced_ai_agents/multi_agent_apps/agent_teams/ai_competitor_intelligence_agent_team
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/agent_teams/ai_competitor_intelligence_agent_team/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: product-launch-intelligence-agent
+            working_dir: advanced_ai_agents/multi_agent_apps/product_launch_intelligence_agent
+            python_version: "3.11"
+            installer: pip
+            cache_file: advanced_ai_agents/multi_agent_apps/product_launch_intelligence_agent/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: python -m pytest -v
+
+          - name: agentic-typed-rag-pydanticai
+            working_dir: rag_tutorials/agentic_typed_rag_pydanticai
+            python_version: "3.12"
+            installer: pip
+            cache_file: rag_tutorials/agentic_typed_rag_pydanticai/requirements.txt
+            extra_deps: pytest
+            pythonpath: "."
+            command: pytest -v
+
+          - name: self-improving-agent-skills
+            working_dir: agent_skills/self-improving-agent-skills/backend
+            python_version: "3.11"
+            installer: pip
+            cache_file: agent_skills/self-improving-agent-skills/backend/requirements.txt
+            extra_deps: pytest httpx
+            pythonpath: "."
+            command: pytest -v
+
+          - name: ai-deep-research-agent
+            working_dir: generative_ui_agents/ai-deep-research-agent/agent
+            python_version: "3.12"
+            installer: uv
+            cache_file: generative_ui_agents/ai-deep-research-agent/agent/uv.lock
+            extra_deps: ""
+            pythonpath: "."
+            command: uv run --frozen --python 3.12 --with pytest pytest tests -v
+
+          - name: ai-knowledge-explorer
+            working_dir: generative_ui_agents/ai-knowledge-explorer/agent
+            python_version: "3.12"
+            installer: uv
+            cache_file: generative_ui_agents/ai-knowledge-explorer/agent/uv.lock
+            extra_deps: ""
+            pythonpath: "."
+            command: uv run --frozen --python 3.12 --with pytest pytest tests -v
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python_version }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.cache_file }}
+
+      - name: Cache uv downloads
+        if: matrix.installer == 'uv'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: ${{ runner.os }}-uv-${{ matrix.python_version }}-${{ hashFiles(matrix.cache_file) }}
+          restore-keys: |
+            ${{ runner.os }}-uv-${{ matrix.python_version }}-
+
+      - name: Install dependencies (pip)
+        if: matrix.installer == 'pip'
+        working-directory: ${{ matrix.working_dir }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt ${{ matrix.extra_deps }}
+
+      - name: Install uv
+        if: matrix.installer == 'uv'
+        run: python -m pip install --upgrade uv
+
+      - name: Run offline unit tests
+        working-directory: ${{ matrix.working_dir }}
+        env:
+          PYTHONPATH: ${{ matrix.pythonpath }}
+        run: ${{ matrix.command }}
+
+  app-node-tests:
+    name: node (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: thinkpath
+            working_dir: advanced_llm_apps/thinkpath_chatbot_app
+            needs_npm_ci: false
+            command: npm test
+
+          - name: ripple
+            working_dir: advanced_llm_apps/ripple
+            needs_npm_ci: false
+            command: npm test
+
+          - name: excaliflow
+            working_dir: advanced_llm_apps/excaliflow
+            needs_npm_ci: false
+            command: npm test
+
+          - name: needle
+            working_dir: advanced_llm_apps/needle
+            needs_npm_ci: true
+            command: npm test
+
+          - name: insurance-claim-live-agent-client
+            working_dir: voice_ai_agents/insurance_claim_live_agent_team
+            needs_npm_ci: false
+            command: node --test tests/avatar-player.cjs tests/client-regressions.cjs
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (with npm cache)
+        if: matrix.needs_npm_ci
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ${{ matrix.working_dir }}/package-lock.json
+
+      - name: Set up Node.js
+        if: ${{ !matrix.needs_npm_ci }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        if: matrix.needs_npm_ci
+        working-directory: ${{ matrix.working_dir }}
+        run: npm ci
+
+      - name: Run offline tests
+        working-directory: ${{ matrix.working_dir }}
+        run: ${{ matrix.command }}
