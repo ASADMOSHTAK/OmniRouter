@@ -41,3 +41,6 @@ serverRouter/DS_Store
 .vscode/
 .DS_Store
 Thumbs.db
+
+# vendored awesome-llm-apps placeholder env examples (third_party/, gitleaks still scans them)
+!third_party/**/.env.example

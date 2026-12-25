@@ -118,3 +118,25 @@ Later PRs (days 40–90, to be broken down when reached): claude-code-router tar
 - One implementation session works on one PR at a time, on a branch named `pr-NN-area-summary`, and opens the PR with the template filled in.
 - The PR is reviewed here (by the user, with Claude's review on request) before the next PR starts; feedback goes back to the same session.
 - The roadmap is checked into the repo as `docs/ROADMAP.md` in PR 1 and updated when scope changes, so the repo tells its own story.
+
+---
+
+## Addendum 2026-12-25: awesome-llm-apps merge (ADR 0008)
+
+`Shubhamsaboo/awesome-llm-apps` (Apache-2.0) is vendored at `third_party/awesome-llm-apps/`
+(pinned `4e7cb56`, source-only snapshot) and indexed by `omni.apps`; details in
+`docs/awesome-llm-apps.md`. Effects on the plan above:
+
+- **PR 9 (deterministic checkers)** — core delivered early as the pure
+  `omni.scoring.checkers` library plus `omni check --file` (JSON-schema subset, tool-call
+  validity/agreement, refusal, Notary-style numeric grounding). Remaining: `Score` entity
+  and wiring to replay runs.
+- **PR 10 (pairwise judge)** — core delivered early as `omni.scoring.panel`: blind round-one
+  panel runs (LLM Panel port), seeded anonymisation, position-swap aggregation with
+  inconsistency reported as a flagged tie. Remaining: two-family judge roster enforced by
+  config, rubric generation, and `ScorerCalibration` against human/implicit labels.
+- **PR 7 (replay)** — gains 157 ready-made workload templates via `omni apps export`
+  (synthetic `NormalizedRequest` seeds keyed by `app_tag`); the provider adapter can be
+  exercised against them before real traffic exists. Templates are never evidence.
+- Refresh path: `scripts/vendor_awesome_llm_apps.py` re-vendors and regenerates
+  `src/omni/data/awesome_apps.yaml`; `tests/test_apps.py` fails on catalog/tree drift.

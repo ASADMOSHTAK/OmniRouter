@@ -1,0 +1,6 @@
+agno>=3.1.2
+streamlit
+qdrant-client
+openai
+pypdf
+ddgs

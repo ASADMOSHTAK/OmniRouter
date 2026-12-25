@@ -39,7 +39,10 @@ target-version = "py312"
 src = ["src", "tests"]
 # The v1 router (serverRouter/, testLib/) predates these tools and is not linted; it stays as
 # reference until its pieces are ported into v2 or retired, one PR at a time.
-extend-exclude = ["serverRouter", "testLib", "docs"]
+# third_party/awesome-llm-apps is vendored upstream source (see docs/awesome-llm-apps.md):
+# linting it here would rewrite another project's code; its ported patterns live in
+# src/omni/apps and src/omni/scoring, which are linted.
+extend-exclude = ["serverRouter", "testLib", "docs", "third_party"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "W"]
