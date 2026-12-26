@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Smoke tests for SmartSales OS tools. Run: python3 -m unittest discover -s tests -v"""
+import importlib.util
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load(name, relpath):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relpath)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+agent_mod = load("smart_agent", "agent/smart_agent.py")
+audit_mod = load("cost_audit", "tools/cost_audit.py")
+leads_mod = load("score_leads", "leads/score_leads.py")
+
+
+def restaurant():
+    profile = json.loads((ROOT / "agent/presets/restaurant.json").read_text(encoding="utf-8"))
+    return agent_mod.SmartAgent(profile)
+
+
+class SmartAgentTests(unittest.TestCase):
+    def test_service_price_is_exact_not_invented(self):
+        a = restaurant()
+        r = a.reply("بكم سعر الكباب العراقي؟")
+        self.assertIn("12,000", r)
+        self.assertEqual(a.lead["interest"], "الكباب العراقي")
+
+    def test_generic_price_lists_services(self):
+        r = restaurant().reply("شنو اسعاركم؟")
+        self.assertIn("المندي", r)
+
+    def test_hours_and_location_combined(self):
+        r = restaurant().reply("متى تفتحون؟ و وين صايرين؟")
+        self.assertIn("11 صباحاً", r)
+        self.assertIn("الكورنيش", r)
+
+    def test_booking_captures_lead(self):
+        a = restaurant()
+        r = a.reply("أريد أحجز، اسمي علي ورقمي 07701234567")
+        self.assertEqual(a.lead["phone"], "07701234567")
+        self.assertEqual(a.lead["name"], "علي")
+        self.assertEqual(len(a.bookings), 1)
+        self.assertIn("07701234567", r)
+
+    def test_unknown_question_honest_handoff(self):
+        r = restaurant().reply("عندكم توصيل لبغداد؟")
+        # Honest fallback: must not claim a Baghdad delivery it cannot confirm,
+        # and must offer the real human contact.
+        self.assertIn("07701234567", r)
+        self.assertNotIn("قاعة عوائل", r)  # unrelated FAQ must not leak in
+
+    def test_clinic_preset(self):
+        profile = json.loads((ROOT / "agent/presets/clinic.json").read_text(encoding="utf-8"))
+        a = agent_mod.SmartAgent(profile)
+        self.assertIn("30,000", a.reply("كم سعر فحص وتنظيف؟"))
+
+
+class CostAuditTests(unittest.TestCase):
+    def test_math(self):
+        rows = [{
+            "model": "m1", "requests": "1000", "input_tokens": "1000", "output_tokens": "500",
+            "price_in_per_1m": "3", "price_out_per_1m": "15",
+            "alt_model": "m2", "alt_price_in_per_1m": "0.3", "alt_price_out_per_1m": "1.2",
+        }]
+        lines, totals = audit_mod.analyse(rows)
+        # now = 1*3? compute: in 1e6 tokens *$3=3.0 ; out 0.5e6*$15=7.5 -> 10.5
+        self.assertAlmostEqual(lines[0]["now"], 10.5)
+        self.assertAlmostEqual(lines[0]["alt"], 0.3 + 0.6)
+        self.assertAlmostEqual(totals["saving"], 9.6)
+        self.assertEqual(lines[0]["verdict"], "بدّل النموذج")
+
+
+class ScoreLeadsTests(unittest.TestCase):
+    def test_whatsapp_lead_ranks_higher(self):
+        with_wa = {"has_whatsapp": "1", "rating": "4.5", "reviews": "100", "has_website": "0"}
+        without = {"has_whatsapp": "0", "rating": "4.5", "reviews": "100", "has_website": "0"}
+        self.assertGreater(leads_mod.score(with_wa), leads_mod.score(without))
+
+
+class BundleFilesTests(unittest.TestCase):
+    def test_all_presets_are_valid_json(self):
+        for p in (ROOT / "agent").rglob("*.json"):
+            json.loads(p.read_text(encoding="utf-8"))
+
+    def test_all_workflows_are_valid_json_with_connections(self):
+        for p in (ROOT / "workflows").glob("*.json"):
+            d = json.loads(p.read_text(encoding="utf-8"))
+            self.assertTrue(d["nodes"], p.name)
+            self.assertTrue(d["connections"], p.name)
+
+
+class WebhookExtractTests(unittest.TestCase):
+    def test_generic_and_whatsapp_shapes(self):
+        wh = load("webhook_demo", "agent/webhook_demo.py")
+        self.assertEqual(wh.extract({"from": "0770", "message": "هلا"})[2], "هلا")
+        wa = {"entry": [{"changes": [{"value": {"messages": [
+            {"from": "9647700000000", "text": {"body": "بكم السعر؟"}}]}}]}]}
+        sender, _name, text = wh.extract(wa)
+        self.assertEqual(text, "بكم السعر؟")
+        self.assertEqual(sender, "9647700000000")
+
+
+if __name__ == "__main__":
+    unittest.main()

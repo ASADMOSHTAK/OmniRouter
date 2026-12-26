@@ -1,0 +1,15 @@
+{
+  "workspace": "ASADMOSHTAK — all repos, one place",
+  "store": "../repos (sibling of this repo; links in this folder point there)",
+  "repos": [
+    {"name": "OmniRouter", "url": "https://github.com/ASADMOSHTAK/OmniRouter", "defaultBranch": "dev", "kind": "app-python", "run": "uv run omni"},
+    {"name": "OmniRoute2", "url": "https://github.com/ASADMOSHTAK/OmniRoute2", "defaultBranch": "release/v3.8.57", "kind": "app-node", "run": "npm run dev"},
+    {"name": "n8n", "url": "https://github.com/ASADMOSHTAK/n8n", "defaultBranch": "master", "kind": "app-node-monorepo", "run": "pnpm start (after pnpm install + build)"},
+    {"name": "impeccable", "url": "https://github.com/ASADMOSHTAK/impeccable", "defaultBranch": "main", "kind": "tooling-node-rust-skills", "run": "npm test"},
+    {"name": "Agent-Reach", "url": "https://github.com/ASADMOSHTAK/Agent-Reach", "defaultBranch": "main", "kind": "cli-python", "run": "uv run agent-reach"},
+    {"name": "Trading-R1-", "url": "https://github.com/ASADMOSHTAK/Trading-R1-", "defaultBranch": "main", "kind": "app-python", "run": "uv run trading-r1 serve --reload"},
+    {"name": "superpowers", "url": "https://github.com/ASADMOSHTAK/superpowers", "defaultBranch": "main", "kind": "skills", "run": "(skills pack — no server)"},
+    {"name": "taste-skill", "url": "https://github.com/ASADMOSHTAK/taste-skill", "defaultBranch": "main", "kind": "skills", "run": "(skills pack — no server)"},
+    {"name": "ui-ux-pro-max-skill", "url": "https://github.com/ASADMOSHTAK/ui-ux-pro-max-skill", "defaultBranch": "main", "kind": "skills", "run": "(skills pack — no server)"}
+  ]
+}

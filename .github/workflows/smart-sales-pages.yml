@@ -1,0 +1,43 @@
+name: Deploy SmartSales page to GitHub Pages
+
+# Publishes smart-sales-agent/site/ (the SmartSales OS sales page) as the
+# repo's GitHub Pages site. Runs on pushes to this session branch that touch
+# the site, or manually via "Run workflow". configure-pages with
+# enablement:true turns Pages on automatically on a repo where it is off.
+on:
+  push:
+    branches: [arena/65b3ced6-omnirouter]
+    paths:
+      - "smart-sales-agent/site/**"
+      - ".github/workflows/smart-sales-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages (enable if needed)
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: smart-sales-agent/site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المندوب الذكي — SmartSales OS | حزمة جاهزة لمندوب مبيعات ذكي لنشاطك</title>
+<meta name="description" content="حزمة عربية جاهزة: ابنِ مندوب ذكي يرد ٢٤ ساعة على زبائنك، يتابع الـleads، ويجهّز الحجوزات — بقوالب n8n وأداة تدقيق تكلفة نماذج وبوابة موحّدة.">
+<!-- ============================================================
+     CHECKOUT_LINK: الصق رابط الدفع الحقيقي بمكان واحد فقط —
+     متغير CHECKOUT_LINK بسكربت نهاية الصفحة (قبل 
+<script>
+/* ===== CHECKOUT_LINK — الصق رابط الدفع هنا بمكان واحد فقط =====
+   مثال: var CHECKOUT_LINK = 'https://your-store.example/smart-sales-pro';
+   يُفضّل استخدام رابط لكل باقة عبر ?plan=starter|pro|agency إن دعمته بوابتك.
+   اتركه فارغاً "" وستبقى الأزرار توجّه لقسم #checkout. */
+var CHECKOUT_LINK = '';
+(function(){
+  if(!CHECKOUT_LINK){ return; }
+  document.querySelectorAll('.buy-btn').forEach(function(btn){
+    var plan = btn.getAttribute('data-plan');
+    btn.setAttribute('href', plan ? (CHECKOUT_LINK + '?plan=' + plan) : CHECKOUT_LINK);
+    btn.setAttribute('target', '_blank');
+    btn.setAttribute('rel', 'noopener');
+  });
+})();
+</script>
+</body>).
+     إذا كان فارغاً، أزرار الشراء توجّه لقسم #checkout بالأسفل.
+     ============================================================ -->
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111c31; --panel2:#16233e; --line:#243355;
+    --text:#eaf0fa; --muted:#9db0cf; --accent:#2fd08c; --accent2:#ffb020;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;background:rgba(11,18,32,.92);backdrop-filter:blur(6px);
+         border-bottom:1px solid var(--line);z-index:10}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+  .logo{font-weight:800;font-size:1.25rem}
+  .logo span{color:var(--accent)}
+  nav .links a{color:var(--text);text-decoration:none;margin-inline-start:18px;font-size:.95rem}
+  nav .links a:hover{color:var(--accent)}
+  .hero{padding:72px 0 48px;text-align:center}
+  .badge{display:inline-block;border:1px solid var(--line);background:var(--panel);
+         color:var(--accent2);border-radius:999px;padding:4px 16px;font-size:.85rem;margin-bottom:18px}
+  h1{font-size:2.6rem;line-height:1.35;margin:0 0 14px}
+  h1 .hl{color:var(--accent)}
+  .sub{color:var(--muted);font-size:1.15rem;max-width:760px;margin:0 auto 28px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--accent);color:#06251a;font-weight:800;
+       padding:13px 30px;border-radius:12px;text-decoration:none;font-size:1.05rem}
+  .btn:hover{background:#4ae0a4}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  section{padding:52px 0}
+  h2{font-size:1.9rem;margin:0 0 8px;text-align:center}
+  .lead{color:var(--muted);text-align:center;max-width:720px;margin:0 auto 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{margin:0 0 8px;font-size:1.15rem}
+  .card p{color:var(--muted);margin:0;font-size:.96rem}
+  .card .ico{font-size:1.7rem;display:block;margin-bottom:10px}
+  .calc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+  @media(max-width:640px){.calc-grid{grid-template-columns:1fr} h1{font-size:2rem}}
+  label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:4px}
+  input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+                     color:var(--text);padding:10px 12px;font-size:1rem}
+  .calc-out{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;text-align:center}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat b{display:block;font-size:1.5rem;color:var(--accent)}
+  .fine{color:var(--muted);font-size:.82rem;text-align:center;margin-top:12px}
+  .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;align-items:stretch}
+  .plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px;display:flex;flex-direction:column}
+  .plan.hot{border:2px solid var(--accent);position:relative}
+  .plan .tag{position:absolute;top:-14px;inset-inline-start:20px;background:var(--accent);
+             color:#06251a;font-weight:800;font-size:.8rem;border-radius:999px;padding:2px 14px}
+  .plan h3{margin:0 0 4px;font-size:1.3rem}
+  .plan .for{color:var(--muted);font-size:.9rem;min-height:3.2em}
+  .amount{font-size:2.4rem;font-weight:800;margin:10px 0}
+  .amount small{font-size:1rem;color:var(--muted)}
+  .plan ul{color:var(--muted);padding-inline-start:20px;margin:0 0 22px;flex:1}
+  .plan .btn{text-align:center}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);margin:10px 0 0}
+  #checkout{text-align:center}
+  .checkout-box{background:var(--panel);border:1px dashed var(--accent2);border-radius:var(--radius);padding:28px;max-width:640px;margin:0 auto}
+  code[dir=ltr]{direction:ltr;display:inline-block;background:var(--panel2);border:1px solid var(--line);
+                 border-radius:8px;padding:2px 10px;color:var(--accent2)}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88rem;text-align:center}
+
+  .chatbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;max-width:760px;margin:0 auto}
+  .chat-head{font-weight:800;margin-bottom:12px}
+  .chat-log{height:330px;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+  .msg{max-width:80%;padding:9px 14px;border-radius:14px;margin:6px 0;line-height:1.7;background:var(--panel);border:1px solid var(--line);align-self:flex-start;white-space:pre-line}
+  .msg.me{align-self:flex-end;background:var(--accent);color:#06251a;border-color:var(--accent)}
+  .chat-input-row{display:flex;gap:10px;margin-top:12px}
+  .chat-input-row input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 14px;font-size:1rem}
+  .chat-input-row .btn{border:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">المندوب<span> الذكي</span></div>
+      <div class="links">
+        <a href="#what">شنو هذا؟</a>
+        <a href="#demo">جرّب المندوب</a>
+        <a href="#calc">حاسبة التوفير</a>
+        <a href="#pricing">الباقات</a>
+        <a href="#faq">أسئلة شائعة</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Hero ===== -->
+  <div class="wrap hero">
+    <span class="badge">حزمة عربية جاهزة — بدون بناء من الصفر</span>
+    <h1>مندوب مبيعات ذكي يرد على زبائنك<br><span class="hl">٢٤ ساعة</span>… وانت نايم</h1>
+    <p class="sub">
+      ابنِ (أو بِع لزبونك المحلي) مساعد ذكي يرد فوراً على الأسئلة الشائعة والأسعار والمواعيد
+      واتساب، يتابع الـleads المنسيين، ويجهّز الحجوزات برسالة واضحة لك.
+      الحزمة تأتي بقوالب جاهزة وأدوات مجرّبة — مو فكرة على ورق.
+    </p>
+    <div class="cta-row">
+      <a class="btn" href="#pricing">شوف الباقات</a>
+      <a class="btn ghost" href="#calc">احسب توفيرك أولاً</a>
+    </div>
+  </div>
+
+  <!-- ===== What ===== -->
+  <section id="what">
+    <div class="wrap">
+      <h2>شنو اللي داخل الحزمة؟</h2>
+      <p class="lead">سبعة أجزاء تعمل سوية كنظام واحد، كل جزء مبني على أداة مفتوحة المصدر حقيقية من حزمتنا:</p>
+      <div class="grid">
+        <div class="card"><span class="ico">⚙️</span><h3>قوالب أتمتة n8n</h3>
+          <p>وردفلو جاهز للاستيراد: زبون جديد ← المندوب يرد ← رد أو تحويل للموظف، ومتابعة مجدولة يومية للـleads.</p></div>
+        <div class="card"><span class="ico">🧭</span><h3>بوابة نماذج موحّدة</h3>
+          <p>إعداد OmniRoute2: واجهة واحدة `/v1` تمر بيها كل الطلبات، بمفاتيحك وحساباتك أنت، مع توزيع حصص بين المزودين.</p></div>
+        <div class="card"><span class="ico">💰</span><h3>أداة تدقيق تكلفة النماذج</h3>
+          <p>أداة بايثون صغيرة (بدون مكتبات) تحسب شكد تدفع اليوم مقابل نموذج أرخص — وتطلع لك تقرير توفير واضح قبل أي تبديل.</p></div>
+        <div class="card"><span class="ico">🎨</span><h3>عدّة Skills للتصميم والهوية</h3>
+          <p>حزم Superpowers وTaste وUI/UX Pro وImpeccable مربوطة، لتقديم واجهات زبون نظيفة وبنبرة مهنية من أول مرة.</p></div>
+        <div class="card"><span class="ico">🎯</span><h3>بحث وترتيب الـLeads</h3>
+          <p>منهجية بحث محلي بأسلوب Agent-Reach + أداة ترتيب النقاط تعرفك منو تتصل بيه أولاً ولماذا.</p></div>
+        <div class="card"><span class="ico">💬</span><h3>سكربتات بيع بالعراقي</h3>
+          <p>رسائل واتساب جاهزة للتواصل مع المحلات والعيادات، وردود على الاعتراضات الشائعة («غالي»، «خليني أفكر») بأسلوب محترم.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Calculator ===== -->
+  <section id="calc">
+    <div class="wrap">
+      <h2>حاسبة توفير النماذج</h2>
+      <p class="lead">نفس المبدأ اللي تستخدمه أداة `cost_audit.py` بالحزمة: قارن نموذجك الحالي بنموذج أرخص —
+      بأرقام توضيحية عدّلها لأسعار مزودك الحالية. (الأرقام هنا مثال للحساب، مو وعود.)</p>
+      <div class="calc">
+        <div class="calc-grid">
+          <div><label for="req">طلبات شهرياً</label>
+            <input type="number" id="req" value="50000" min="0" step="1000"></div>
+          <div><label for="tin">توكن مدخلة لكل طلب (تقريباً)</label>
+            <input type="number" id="tin" value="800" min="0" step="50"></div>
+          <div><label for="tout">توكن مخرجة لكل طلب (تقريباً)</label>
+            <input type="number" id="tout" value="300" min="0" step="50"></div>
+          <div><label for="cur">سعر نموذجك الحالي — مدخلة/مخرجة $ لكل مليون توكن</label>
+            <input type="number" id="cur" value="3" min="0" step="0.1"> /
+            <input type="number" id="curO" value="15" min="0" step="0.1" style="width:38%"></div>
+          <div><label for="alt">سعر النموذج الأرخص — مدخلة/مخرجة $ لكل مليون توكن</label>
+            <input type="number" id="alt" value="0.3" min="0" step="0.05"> /
+            <input type="number" id="altO" value="1.2" min="0" step="0.05" style="width:38%"></div>
+        </div>
+        <div class="calc-out">
+          <div class="stat"><span>تكلفتك الحالية / شهر</span><b id="nowOut">—</b></div>
+          <div class="stat"><span>مع النموذج الأرخص / شهر</span><b id="altOut">—</b></div>
+          <div class="stat"><span>التوفير التقديري / سنة</span><b id="saveOut">—</b></div>
+        </div>
+        <p class="fine">حساب توضيحي خطي من الأرقام المدخلة فقط. تحقق من أسعار المزودين الحالية، وجرّب أي تبديل على عينة حقيقية أولاً.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== Live demo (browser prototype of agent/smart_agent.py) ===== -->
+  <section id="demo">
+    <div class="wrap">
+      <h2>جرّب المندوب الذكي هسه — حيّ بالمتصفح</h2>
+      <p class="lead">نموذج توضيحي يشتغل داخل هذه الصفحة (نفس منطق <code dir="ltr">agent/smart_agent.py</code> المرفق بالحزمة).
+      اسأل عن الأسعار أو الدوام أو الحجز — ولاحظ إنه ما يخترع جواب إذا ما يعرف.</p>
+      <div class="chatbox">
+        <div class="chat-head">🍽️ مطعم النخلة — تجربة حيّة</div>
+        <div id="chatLog" class="chat-log"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="مثال: بكم سعر الكباب؟ / متى تفتحون؟ / أريد أحجز ورقمي 0770…">
+          <button id="chatSend" class="btn" type="button">أرسل</button>
+        </div>
+        <p class="fine">نسخة المتصفح للتجربة فقط. النسخة الكاملة بالحزمة تشمل ملف نشاط قابل للتخصيص والتكامل مع بوابة النماذج عبر n8n.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pricing ===== -->
+  <section id="pricing">
+    <div class="wrap">
+      <h2>الباقات</h2>
+      <p class="lead">دفع مرة وحدة للحزمة. رخصة استخدام تجاري لتقديم الخدمة لزبائنك؛ يُمنع إعادة بيع الحزمة الخام نفسها.</p>
+      <div class="price-grid">
+        <div class="plan">
+          <h3>الأساسي Starter</h3>
+          <div class="for">لمن يجرب الفكرة على نشاط واحد</div>
+          <div class="amount">$19 <small>مرة وحدة</small></div>
+          <ul>
+            <li>قوالب n8n الجاهزة (مساعد + متابعة)</li>
+            <li>إعداد بوابة النماذج الموحدة</li>
+            <li>أداة تدقيق تكلفة النماذج</li>
+            <li>دليل البدء خطوة بخطوة</li>
+          </ul>
+          <a class="btn ghost buy-btn" data-plan="starter" href="#checkout">اطلب الأساسية</a>
+        </div>
+        <div class="plan hot">
+          <span class="tag">الأكثر طلباً</span>
+          <h3>الاحترافي Pro</h3>
+          <div class="for">للفريلانسر اللي يبيع الخدمة فعلياً</div>
+          <div class="amount">$49 <small>مرة وحدة</small></div>
+          <ul>
+            <li>كل ما في الأساسية</li>
+            <li>عدّة Skills التصميم والوكيل مربوطة</li>
+            <li>Playbooks المندوب والاعتراضات والمتابعة</li>
+            <li>سكربتات بيع واتساب بالعراقي</li>
+            <li>أداة بحث وترتيب الـleads</li>
+          </ul>
+          <a class="btn buy-btn" data-plan="pro" href="#checkout">اطلب الاحترافية</a>
+        </div>
+        <div class="plan">
+          <h3>الوكالة Agency</h3>
+          <div class="for">لمن يخدم أكثر من زبون تجاري</div>
+          <div class="amount">$149 <small>مرة وحدة</small></div>
+          <ul>
+            <li>كل ما في الاحترافية</li>
+            <li>رخصة استخدام تجاري متعددة الزبائن</li>
+            <li>كل التحديثات القادمة للحزمة</li>
+            <li>أولوية ملاحظات وتحسينات</li>
+          </ul>
+          <a class="btn ghost buy-btn" data-plan="agency" href="#checkout">اطلب الوكالة</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section id="faq">
+    <div class="wrap">
+      <h2>أسئلة شائعة</h2>
+      <p class="lead">أجوبة صريحة قبل ما تشتري.</p>
+      <details><summary>شنو أحتاج علمود أبدأ؟</summary>
+        <p>حاسوب، نسخة n8n (يمكنك استضافتها بنفسك)، وحسابات مزودي نماذج باسمك (بعضها مجاني بحدود حصصه).
+        الأدوات المرفقة تعمل بدون مكتبات معقدة، ودليل البدء يمشيك خطوة بخطوة.</p></details>
+      <details><summary>هل تضمنون دخل أو عدد زبائن؟</summary>
+        <p>لا — وبشكل صريح. الحزمة منتج جاهز للبيع والاستخدام، لكن نتيجة أي عمل تجاري تعتمد على
+        تسويقك وتنفيذك وسوقك. ما نبيع وعود أرباح، نبيع نظاماً جاهزاً تشتغل بيه.</p></details>
+      <details><summary>ما أعرف برمجة، أگدر؟</summary>
+        <p>القوالب والأدوات مصممة لتشتغل بالاستيراد والإعداد الموجه. الأساسيات (نسخ/لصق إعدادات،
+        تعبئة معلومات الزبون) تكفي للبدء. وكل خطوة موثقة بالعربية داخل الحزمة.</p></details>
+      <details><summary>هل مفاتيح الذكاء الاصطناعي مشمولة؟</summary>
+        <p>لا. المفاتيح والحسابات دائماً باسمك وحسب شروط كل مزود — لهذا الحزمة رخيصة:
+        أنت تشتري النظام الأتمتة الخبرة، مو اشتراكات أشخاص آخرين.</p></details>
+      <details><summary>أگدر أبيع الخدمة لزبائني بهذه الحزمة؟</summary>
+        <p>نعم، هذا هدفها. رخصة Pro تسمح بتقديم الخدمة لزبائنك، وAgency توسعها لاستخدام تجاري
+        متعدد الزبائن. الممنوع هو إعادة بيع ملفات الحزمة الخام كما هي.</p></details>
+    </div>
+  </section>
+
+  <!-- ===== Checkout ===== -->
+  <section id="checkout">
+    <div class="wrap">
+      <h2>إتمام الطلب</h2>
+      <p class="lead">اختر باقتك بالأعلى وستنتقل هنا لإتمام الدفع الآمن عبر بوابة الدفع.</p>
+      <div class="checkout-box">
+        <p><b>جاهز تطلب؟</b></p>
+        <p>اختر الباقة المناسبة من قسم الباقات بالأعلى، وإتمام الدفع يتم عبر بوابة دفع آمنة.
+        بعد الدفع يصلك رابط تنزيل الحزمة فوراً.</p>
+        <p>عندك سؤال قبل الشراء؟ جرّب المندوب الذكي بالأعلى —
+        إذا جاوبك صح على أسئلة محلك، فهذا هو المنتج نفسه.</p>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    المندوب الذكي — SmartSales OS · منتج رقمي بأدوات مفتوحة المصدر (n8n، OmniRoute2، OmniRouter وغيرها بتراخيص أصحابها)<br>
+    لا توجد أي وعود بدخل أو أرباح — النتائج تعتمد على جهدك وسوقك.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ids = ['req','tin','tout','cur','curO','alt','altO'];
+  function val(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) || v < 0 ? 0 : v; }
+  function money(x){ return '$' + x.toLocaleString('en-US',{maximumFractionDigits:2, minimumFractionDigits:2}); }
+  function calc(){
+    var req = val('req'), tin = val('tin') * req / 1e6, tout = val('tout') * req / 1e6;
+    var now = tin * val('cur') + tout * val('curO');
+    var alt = tin * val('alt') + tout * val('altO');
+    document.getElementById('nowOut').textContent = money(now);
+    document.getElementById('altOut').textContent = money(alt);
+    document.getElementById('saveOut').textContent = money(Math.max(now - alt, 0) * 12);
+  }
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', calc);
+  });
+  calc();
+})();
+</script>
+
+<script>
+(function(){
+  var log = document.getElementById('chatLog');
+  var inp = document.getElementById('chatInput');
+  var btn = document.getElementById('chatSend');
+  if(!log || !inp || !btn){ return; }
+  var B = {
+    name:'مطعم النخلة', phone:'07701234567',
+    hours:'كل يوم 11 صباحاً إلى 12 منتصف الليل',
+    address:'البصرة — الكورنيش، قرب فندق المنصور',
+    services:[['الكباب العراقي','12,000 دينار'],['المندي','10,000 دينار'],['وجبة عائلية','35,000 دينار']]
+  };
+  function norm(t){
+    return (t||'').replace(/[ةى]/g,function(c){return c==='ة'?'ه':'ي';})
+      .replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+      .replace(/[^\w\s\u0600-\u06FF]/g,' ').toLowerCase();
+  }
+  function has(t, words){ return words.some(function(w){ return norm(t).indexOf(norm(w)) >= 0; }); }
+  function add(text, me){
+    var d = document.createElement('div');
+    d.className = 'msg' + (me ? ' me' : '');
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function reply(text){
+    var t = norm(text);
+    for(var i=0;i<B.services.length;i++){
+      if(t.indexOf(norm(B.services[i][0])) >= 0){
+        return B.services[i][0] + ' سعره ' + B.services[i][1] + '. تحبون أحجز لكم أو أرسل تفاصيل أكثر؟';
+      }
+    }
+    if(has(text,['سلام','مرحبا','هلا','اهلا','صباح الخير','مساء الخير']))
+      return 'هلا ومرحباً بكم في ' + B.name + '! أگدر أجاوب على الأسعار وأوقات الدوام وأجهّز الحجز. شنو تبحثون عنه؟';
+    if(has(text,['سعر','اسعار','بكم','بيش'])) {
+      var lines = B.services.map(function(x){ return '• ' + x[0] + ': ' + x[1]; }).join('\n');
+      return 'أسعارنا:\n' + lines + '\nأي طبق يهمكم أكثر؟';
+    }
+    if(has(text,['دوام','ساعات','مفتوح','تفتحون','متى']) && has(text,['عنوان','وين','موقع','مكانكم']))
+      return 'ساعات العمل: ' + B.hours + '. والعنوان: ' + B.address + '.';
+    if(has(text,['دوام','ساعات','مفتوح','تفتحون','متى']))
+      return 'ساعات العمل: ' + B.hours + '.';
+    if(has(text,['عنوان','وين','موقع','مكانكم']))
+      return 'عنواننا: ' + B.address + '. التوصيل داخل البصرة للطلبات فوق 15,000 دينار.';
+    if(has(text,['حجز','احجز','موعد'])) {
+      var ph = (text.match(/(?:\+?964|0)?7\d{8,9}/) || [''])[0];
+      if(ph) return 'تم، سجلت طلب الحجز. نأكد الحجز باتصال قصير على رقمكم ' + ph + ' قريباً.';
+      return 'أكيد، أگدر أجهّز الحجز. اتركوا رقم هاتفكم هنا حتى نأكد، أو اتصلوا بنا: ' + B.phone;
+    }
+    if(has(text,['موظف','رقمكم','اتصال','بشري']))
+      return 'تمام، أوصّلكم بموظفنا على الرقم المباشر: ' + B.phone;
+    if(has(text,['شكرا','ممنون']))
+      return 'العفو، بخدمتكم بأي وقت. شرفتونا في ' + B.name + '.';
+    return 'ما أريد أخترع جواب على هالنقطة حتى لا أضللكم. أگدر أجاوب على: الأسعار، أوقات الدوام، العنوان، والحجز. وللاستفسار المباشر اتصلوا بنا: ' + B.phone;
+  }
+  function send(){
+    var v = inp.value.trim();
+    if(!v){ return; }
+    add(v, true);
+    inp.value = '';
+    add(reply(v), false);
+    inp.focus();
+  }
+  btn.addEventListener('click', send);
+  inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ send(); } });
+  add('هلا! أنا مندوب مطعم النخلة التجريبي. اسألني عن الأسعار أو الدوام أو الحجز.', false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "name": "المندوب الذكي — طلب تقييم بعد الزيارة",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smart-sales-agent-review",
+        "responseMode": "responseNode"
+      },
+      "id": "node-wh-1",
+      "name": "استلم إتمام الزيارة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "v1",
+              "name": "customer_name",
+              "value": "={{ $json.body.name || 'زبوننا الكريم' }}",
+              "type": "string"
+            },
+            {
+              "id": "v2",
+              "name": "review_message",
+              "value": "=شكراً {{ $json.body.name || '' }} لزيارتكم اليوم. رأيكم يهمنا — تقييمكم على خرائط Google يساعد غيركم يوصلنا: {{ $json.body.review_url || 'REVIEW_URL' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "node-set-1",
+      "name": "جهّز رسالة التقييم",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ send_to_customer: $json.review_message }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "node-resp-1",
+      "name": "أعد الرسالة للإرسال",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "استلم إتمام الزيارة": {
+      "main": [[{ "node": "جهّز رسالة التقييم", "type": "main", "index": 0 }]]
+    },
+    "جهّز رسالة التقييم": {
+      "main": [[{ "node": "أعد الرسالة للإرسال", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "saveExecutionProgress": true },
+  "staticData": null,
+  "pinData": {},
+  "meta": { "templateCredsSetupCompleted": false }
+}

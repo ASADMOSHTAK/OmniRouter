@@ -41,3 +41,9 @@ serverRouter/DS_Store
 .vscode/
 .DS_Store
 Thumbs.db
+
+# all-repos local links (real clones live once in ../repos; recreate with all-repos/run.sh setup)
+/all-repos/*
+!/all-repos/README.md
+!/all-repos/run.sh
+!/all-repos/manifest.json

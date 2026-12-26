@@ -1,0 +1,62 @@
+{
+  "name": "المندوب الذكي — متابعة الـleads المجدولة",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+      },
+      "id": "node-schedule-1",
+      "name": "كل يوم",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "followup_today",
+              "value": "={{ new Date().toISOString().slice(0, 10) }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "node-set-1",
+      "name": "جهّز قائمة المتابعة",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CRM-OR-SHEET-WEBHOOK.example/append",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ date: $json.followup_today, task: 'راجع الـleads ذات الأولوية العالية ورد عليهم اليوم' }) }}",
+        "options": { "timeout": 15000 }
+      },
+      "id": "node-http-1",
+      "name": "أرسل قائمة اليوم",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "كل يوم": {
+      "main": [[{ "node": "جهّز قائمة المتابعة", "type": "main", "index": 0 }]]
+    },
+    "جهّز قائمة المتابعة": {
+      "main": [[{ "node": "أرسل قائمة اليوم", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "saveExecutionProgress": true },
+  "staticData": null,
+  "pinData": {},
+  "meta": { "templateCredsSetupCompleted": false }
+}

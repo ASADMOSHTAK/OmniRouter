@@ -1,0 +1,62 @@
+{
+  "name": "المندوب الذكي — تذكير بالموعد",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 2 }] }
+      },
+      "id": "node-sched-1",
+      "name": "كل ساعتين",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "reminder_window",
+              "value": "مواعيد الغد خلال 24 ساعة القادمة",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "node-set-1",
+      "name": "جهّز نافذة التذكير",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-BOOKING-ENDPOINT.example/reminders-due",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ window: $json.reminder_window, template: 'تذكير بموعدك غداً — رد بـ(نعم) للتأكيد أو (تغيير) لإعادة الجدولة' }) }}",
+        "options": { "timeout": 15000 }
+      },
+      "id": "node-http-1",
+      "name": "اطلب المواعيد المستحقة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "كل ساعتين": {
+      "main": [[{ "node": "جهّز نافذة التذكير", "type": "main", "index": 0 }]]
+    },
+    "جهّز نافذة التذكير": {
+      "main": [[{ "node": "اطلب المواعيد المستحقة", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "saveExecutionProgress": true },
+  "staticData": null,
+  "pinData": {},
+  "meta": { "templateCredsSetupCompleted": false }
+}
