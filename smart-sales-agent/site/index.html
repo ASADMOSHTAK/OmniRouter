@@ -295,8 +295,10 @@
       <p class="lead">الطريقة الأولى والأسهل: الدفع المحلي على رقم الشغل (زين كاش / فاست باي) ثم تأكيد واتساب. وتوجد أيضاً بوابة دفع إلكتروني بالأسفل.</p>
       <div class="checkout-box" id="manualPay" style="display:none;margin-top:16px">
         <p><b>الدفع المحلي داخل العراق — الطريقة الأولى</b></p>
-        <p>ادفع على الرقم <b><span dir="ltr" id="payNumber"></span></b> عبر ZainCash أو FastPay أو حوالة بنكية على نفس الرقم،
-        ثم أرسل لقطة الوصل على واتساب وسنرسل لك ملف الحزمة فوراً.</p>
+        <p>حوّل على أي رقم من الرقمين عبر ZainCash أو FastPay أو حوالة بنكية على نفس الرقم،
+        ثم أرسل لقطة الوصل على واتساب وسنرسل لك ملف الحزمة فوراً:</p>
+        <p style="font-size:1.3rem"><b><span dir="ltr" id="payNumber"></span></b><span id="payNumber2Wrap" style="display:none"> أو <b><span dir="ltr" id="payNumber2"></span></b></span></p>
+        <p class="fine">زر الواتساب يفتح على الرقم الأول؛ التحويل مقبول على أي من الرقمين.</p>
         <p><a class="btn" id="waOrderBtn" href="#checkout" target="_blank" rel="noopener">أطلب عبر واتساب</a></p>
       </div>
       <div class="checkout-box">
@@ -412,7 +414,8 @@
 var CHECKOUT_LINK = '';
 /* رقم الدفع المحلي العام (زين كاش/فاست باي) — اتركه فارغاً '' إذا لم تستخدم الدفع اليدوي.
    مثال: var PAYMENT_PHONE = '07701234567'; */
-var PAYMENT_PHONE = '';
+var PAYMENT_PHONE = '07723570849';
+var PAYMENT_PHONE_2 = '07780430971';
 (function(){
   if(!CHECKOUT_LINK){ return; }
   Array.prototype.forEach.call(document.querySelectorAll('.buy-btn'), function(btn){
@@ -425,13 +428,20 @@ var PAYMENT_PHONE = '';
 
 /* ===== Manual local payment (ZainCash/FastPay + WhatsApp) ===== */
 (function(){
-  if(!PAYMENT_PHONE){ return; }
-  var digits = String(PAYMENT_PHONE).replace(/\D/g, '');
+  var primary = PAYMENT_PHONE || PAYMENT_PHONE_2;
+  if(!primary){ return; }
+  var digits = String(primary).replace(/\D/g, '');
   var intl = digits.indexOf('964') === 0 ? digits : (digits.charAt(0) === '0' ? '964' + digits.slice(1) : digits);
   var box = document.getElementById('manualPay');
   if(box){ box.style.display = ''; }
   var num = document.getElementById('payNumber');
-  if(num){ num.textContent = PAYMENT_PHONE; }
+  if(num){ num.textContent = primary; }
+  if(PAYMENT_PHONE && PAYMENT_PHONE_2 && PAYMENT_PHONE !== PAYMENT_PHONE_2){
+    var wrap2 = document.getElementById('payNumber2Wrap');
+    if(wrap2){ wrap2.style.display = ''; }
+    var num2 = document.getElementById('payNumber2');
+    if(num2){ num2.textContent = PAYMENT_PHONE_2; }
+  }
   var wa = document.getElementById('waOrderBtn');
   if(wa){
     var msg = 'مرحباً، أريد شراء حزمة المندوب الذكي. سأرسل لقطة الوصل الآن.';
