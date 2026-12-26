@@ -26,30 +26,63 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Discover and download menu assets
+      - name: Download known menu assets + discover extras from JS bundles
         run: |
           set -euo pipefail
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-          curl -fsSL -A "$UA" https://ctr-chicken.net/menu/ -o /tmp/page.html
-          # every referenced image under menu/assets/
-          grep -oE 'assets/[A-Za-z0-9._-]+\.(webp|jpg|jpeg|png|svg|avif)' /tmp/page.html | sort -u > /tmp/list.txt
-          echo "Discovered $(wc -l < /tmp/list.txt) assets:"
-          cat /tmp/list.txt
-          mkdir -p site/assets/img/menu
-          ok=0; fail=0
-          while read -r rel; do
-            name="$(basename "$rel")"
-            if curl -fsSL -A "$UA" --retry 2 -o "site/assets/img/menu/$name" "https://ctr-chicken.net/menu/$rel"; then
+          BASE="https://ctr-chicken.net/menu"
+          mkdir -p site/assets/img/menu /tmp/js
+
+          # Hashed filenames observed in the rendered menu (fetch_page output)
+          KNOWN=$(cat <<'EOF'
+          more-01-0ed31742.webp more-02-3e0bd33d.webp more-03-b3fc1fd5.webp more-04-645cef28.webp
+          more-05-11ec86e5.webp more-06-2b9ffa63.webp more-07-f2d865f8.webp more-08-dc6e7312.webp
+          more-09-b8ee2cf5.webp more-10-7af37b8d.webp more-11-e73fc495.webp more-12-608b284f.webp
+          more-13-229a96e1.webp more-14-f2629c7a.webp more-15-992bc0b4.webp more-16-090693d7.webp
+          more-17-97ff073c.webp more-18-f15ad714.webp more-19-16afae14.webp more-20-34915afd.webp
+          more-21-c660ea52.webp more-22-0e6b61d7.webp more-23-3ea33a0d.webp more-24-68c3aaec.webp
+          more-25-66f0f060.webp more-26-88e4ca1c.webp more-27-469708af.webp more-28-049aee57.webp
+          more-29-cbcebd76.webp more-30-8e755b10.webp more-31-2270e64e.webp more-32-e9be0c11.webp
+          more-33-80e3aaef.webp more-34-904d9a1c.webp more-35-ffd7b13c.webp more-36-bcc51c6c.webp
+          more-37-30adbfc8.webp more-38-6ea1608b.webp more-39-4bf33d70.webp more-40-a12a8032.webp
+          more-41-f60ed090.webp more-42-9050a288.webp more-43-35435882.webp more-44-45da09ca.webp
+          more-45-fe281463.webp more-46-d7c486ae.webp more-66-eeb1534f.webp more-67-1808aca6.webp
+          more-68-b14a9dac.webp more-69-18e01190.webp
+          menu-01-5b978467.webp menu-02-7e626c22.webp menu-03-e04916b3.webp menu-04-450b46d9.webp
+          menu-05-6caf033a.webp menu-06-3b902adb.webp menu-07-9caa7ca4.webp menu-08-6ff293f4.webp
+          menu-09-acd63f86.webp menu-10-dd601dab.webp menu-11-dcfd2edb.webp menu-12-800b855a.webp
+          menu-13-eb9c2b09.webp menu-14-333c3e1d.webp menu-15-a30a8203.webp menu-16-61410355.webp
+          menu-17-bfc3ef13.webp menu-18-c491ade7.webp menu-19-1b0296a4.webp menu-20-a7219d2f.webp
+          menu-21-e7905352.webp menu-22-041a4c31.webp menu-23-58470c97.webp menu-24-2caa1f5e.webp
+          menu-25-82052b10.webp menu-26-e094c627.webp menu-27-97994e9b.webp
+          kumpir-beef-new.webp kumpir-chicken-new.webp kumpir-appetizers-new.webp
+          fit-0.jpg fit-1.jpg fit-2.jpg fit-3.jpg fit-4.jpg fit-5.jpg fit-6.jpg fit-7.jpg fit-8.jpg
+          EOF
+          )
+
+          curl -fsSL -A "$UA" "$BASE/" -o /tmp/page.html
+          # SPA: menu data + image paths live inside JS bundles referenced by the page
+          JS_LIST=$(grep -oE 'assets/[A-Za-z0-9._-]+\.js' /tmp/page.html | sort -u | sed 's#assets/##' || true)
+          for js in $JS_LIST; do
+            curl -fsSL -A "$UA" -o "/tmp/js/$js" "$BASE/assets/$js" || echo "JS fetch failed: $js"
+          done
+          EXTRA=$(cat /tmp/page.html /tmp/js/* 2>/dev/null | grep -oE '[A-Za-z0-9._-]+\.(webp|jpg|jpeg|png|avif)' | sort -u || true)
+
+          LIST=$(printf '%s\n%s\n' "$KNOWN" "$EXTRA" | tr ' \t' '\n\n' | grep -E '\.(webp|jpg|jpeg|png|avif)$' | sort -u)
+          echo "Candidate assets: $(echo "$LIST" | wc -l)"
+          ok=0; fail=0; failed=""
+          for name in $LIST; do
+            if curl -fsSL -A "$UA" --retry 2 -o "site/assets/img/menu/$name" "$BASE/assets/$name"; then
               ok=$((ok+1))
             else
-              echo "FAIL $name"
               rm -f "site/assets/img/menu/$name"
-              fail=$((fail+1))
+              fail=$((fail+1)); failed="$failed $name"
             fi
-          done < /tmp/list.txt
+          done
           echo "downloaded=$ok failed=$fail"
-          # sanity: no zero-byte or HTML-error files
-          find site/assets/img/menu -type f -size -1k -print
+          echo "FAILED_NAMES:$failed"
+          echo "files on disk: $(find site/assets/img/menu -type f | wc -l)"
+          echo "total bytes: $(du -sb site/assets/img/menu | cut -f1)"
 
       - name: Commit fetched assets
         run: |
@@ -58,6 +91,7 @@ jobs:
           git add site/assets/img/menu
           if git diff --cached --quiet; then
             echo "No new assets."
+            exit 1
           else
             git commit -m "assets: fetch official CTR menu images from ctr-chicken.net"
             git push
