@@ -219,8 +219,28 @@ section { padding: 84px 0; }
 .dish .row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .dish .price { font-family: var(--display); font-weight: 800; color: var(--brand); font-size: 1.25rem; }
 .dish .price small { color: var(--muted); font-weight: 600; font-size: .72rem; }
-.dish .add { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; font-size: 1.3rem; display: grid; place-items: center; transition: background .2s; }
+.dish .add { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; font-size: 1.3rem; display: grid; place-items: center; transition: background .2s; border: none; cursor: pointer; font-family: inherit; }
 .dish .add:hover { background: var(--brand-dark); }
+.dish .add.added { background: #2e9e5b; }
+
+/* ---------- Menu tags + "يبدأ من" ---------- */
+.tag { display: inline-block; font-size: .64rem; font-weight: 700; background: #eef6ff; color: #2b6cb0; border-radius: 999px; padding: 2px 9px; vertical-align: middle; margin-inline-start: 6px; white-space: nowrap; }
+.tag.tag-new { background: #ffe9e3; color: #d9482a; }
+.tag.tag-meat { background: #efe7d8; color: #8a5a2b; }
+.price .from { font-style: normal; font-size: .7rem; color: var(--muted); font-weight: 600; margin-inline-end: 4px; }
+
+/* ---------- Cart bar (واتساب) ---------- */
+.cart-bar { position: fixed; bottom: 80px; right: 16px; left: 16px; z-index: 95; display: none; align-items: center; justify-content: space-between; gap: 12px; background: rgba(28,26,26,.97); color: #fff; padding: 13px 18px; border-radius: 18px; box-shadow: 0 14px 34px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.12); }
+.cart-bar.show { display: flex; }
+.cart-info { font-weight: 700; }
+.cart-total { font-family: var(--display); font-size: 1.05rem; }
+.cart-actions { display: flex; align-items: center; gap: 12px; }
+.cart-bar .btn { padding: 10px 16px; font-size: .92rem; white-space: nowrap; }
+.cart-bar .clear { background: none; border: none; color: #ffb4a2; font-weight: 700; cursor: pointer; font-family: inherit; font-size: .9rem; }
+@media (max-width: 640px) {
+  .cart-bar { flex-wrap: wrap; bottom: 88px; }
+  .cart-bar .btn { flex: 1; text-align: center; }
+}
 
 /* ---------- Builder ---------- */
 .builder-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
