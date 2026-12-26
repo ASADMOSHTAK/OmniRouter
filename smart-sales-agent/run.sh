@@ -12,6 +12,7 @@ SmartSales OS commands:
   bash run.sh chat [preset]                   # interactive agent chat (preset default: restaurant)
   bash run.sh audit                           # cost-audit demo report (markdown)
   bash run.sh audit-html                      # cost-audit demo report (HTML to dist/)
+  bash run.sh simple [args...]                # أبسط حساب: سؤالين وناتج (عربي)
   bash run.sh pricing [args...]               # service pricing calculator
   bash run.sh leads                           # lead scoring demo
   bash run.sh test                            # run the test suite
@@ -38,6 +39,7 @@ case "$cmd" in
   audit-html)
     mkdir -p dist
     python3 tools/cost_audit.py --demo --format html --out dist/audit-report.html ;;
+  simple)  python3 tools/simple_price.py "$@" ;;
   pricing) python3 tools/pricing_calculator.py "$@" ;;
   leads)   python3 leads/score_leads.py --demo ;;
   test)    python3 -m unittest discover -s tests -v ;;
@@ -50,6 +52,7 @@ case "$cmd" in
     python3 tools/cost_audit.py --demo >/dev/null && echo "cost audit: OK"
     python3 leads/score_leads.py --demo >/dev/null && echo "lead scoring: OK"
     python3 tools/pricing_calculator.py >/dev/null && echo "pricing calc: OK"
+    python3 tools/simple_price.py --demo >/dev/null && echo "simple price: OK"
     bash build-bundle.sh >/dev/null && echo "bundle build: OK"
     echo "check: all OK" ;;
   *) usage; exit 2 ;;

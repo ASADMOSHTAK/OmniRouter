@@ -118,5 +118,18 @@ class TelegramExtractTests(unittest.TestCase):
         self.assertIsNone(tg.extract_update({"update_id": 8}))  # no message -> ignored
 
 
+class SimplePriceTests(unittest.TestCase):
+    def test_two_question_math(self):
+        sp = load("simple_price", "tools/simple_price.py")
+        r = sp.calculate(2000, "expensive")
+        # expensive: 2000*(800/1e6*3 + 300/1e6*15) = 2000*(0.0024+0.0045) = 13.8
+        self.assertAlmostEqual(r["now"], 13.8)
+        # cheap: 2000*(800/1e6*0.3 + 300/1e6*1.2) = 2000*(0.00024+0.00036) = 1.2
+        self.assertAlmostEqual(r["alt"], 1.2)
+        self.assertAlmostEqual(r["saving_year"], (13.8 - 1.2) * 12)
+        # already cheap -> no saving claimed
+        self.assertEqual(sp.calculate(2000, "cheap")["saving_year"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -33,6 +33,46 @@ var CHECKOUT_LINK = '';
   });
 })();
 </script>
+
+<script>
+/* Simple calculator: tap 2 answers, get the numbers. Preset prices are
+   $ per 1M tokens [input, output] for 3 tiers; each conversation is
+   assumed ~800 in + ~300 out. The full tool (cost_audit.py) uses your
+   real provider prices. */
+(function(){
+  var conv = 2000, tier = 'expensive';
+  var PRICES = { expensive:[3,15], mid:[1.25,5], cheap:[0.3,1.2] };
+  function money(x){ return '$' + x.toLocaleString('en-US',{maximumFractionDigits:2, minimumFractionDigits:2}); }
+  function cost(pr){ return conv * (800/1e6*pr[0] + 300/1e6*pr[1]); }
+  function calc(){
+    var now = cost(PRICES[tier]), alt = cost(PRICES.cheap);
+    var year = Math.max(now-alt, 0) * 12;
+    document.getElementById('nowOut').textContent = money(now);
+    document.getElementById('altOut').textContent = money(alt);
+    document.getElementById('saveOut').textContent = money(year);
+    var v = document.getElementById('calcVerdict');
+    if(tier === 'cheap'){
+      v.textContent = 'أنت أصلاً على نموذج رخيص — ممتاز، كلفة تشغيلك قليلة.';
+    } else {
+      v.textContent = 'تقدر توفر حوالي ' + money(year) + ' بالسنة إذا بدّلت لنموذج أرخص — بس جرّب على عيّنة من أسئلتك الحقيقية أولاً.';
+    }
+  }
+  document.querySelectorAll('.opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sibs = btn.parentNode.querySelectorAll('.opt');
+      sibs.forEach(function(b){ b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      if(btn.getAttribute('data-kind') === 'conv'){
+        conv = parseInt(btn.getAttribute('data-value'), 10) || 0;
+      } else {
+        tier = btn.getAttribute('data-value');
+      }
+      calc();
+    });
+  });
+  calc();
+})();
+</script>
 </body>).
      إذا كان فارغاً، أزرار الشراء توجّه لقسم #checkout بالأسفل.
      ============================================================ -->
@@ -113,6 +153,13 @@ var CHECKOUT_LINK = '';
   .chat-input-row{display:flex;gap:10px;margin-top:12px}
   .chat-input-row input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 14px;font-size:1rem}
   .chat-input-row .btn{border:none;cursor:pointer}
+
+  .opt-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 20px}
+  .opt{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;
+       padding:12px 22px;font-size:1rem;cursor:pointer;font-family:inherit;text-align:center}
+  .opt small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .opt.sel{border:2px solid var(--accent);color:var(--accent);font-weight:800}
+  .qtitle{text-align:center;font-weight:800;font-size:1.08rem;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -170,37 +217,35 @@ var CHECKOUT_LINK = '';
     </div>
   </section>
 
-  <!-- ===== Calculator ===== -->
+  <!-- ===== Simple calculator: 2 questions, no numbers to type ===== -->
   <section id="calc">
     <div class="wrap">
-      <h2>حاسبة توفير النماذج</h2>
-      <p class="lead">نفس المبدأ اللي تستخدمه أداة `cost_audit.py` بالحزمة: قارن نموذجك الحالي بنموذج أرخص —
-      بأرقام توضيحية عدّلها لأسعار مزودك الحالية. (الأرقام هنا مثال للحساب، مو وعود.)</p>
+      <h2>احسبها بسؤالين</h2>
+      <p class="lead">بدون أرقام معقدة ولا كلمة «توكن». اضغط جوابين بس، ونحسب لك التكلفة تقريباً:</p>
       <div class="calc">
-        <div class="calc-grid">
-          <div><label for="req">طلبات شهرياً</label>
-            <input type="number" id="req" value="50000" min="0" step="1000"></div>
-          <div><label for="tin">توكن مدخلة لكل طلب (تقريباً)</label>
-            <input type="number" id="tin" value="800" min="0" step="50"></div>
-          <div><label for="tout">توكن مخرجة لكل طلب (تقريباً)</label>
-            <input type="number" id="tout" value="300" min="0" step="50"></div>
-          <div><label for="cur">سعر نموذجك الحالي — مدخلة/مخرجة $ لكل مليون توكن</label>
-            <input type="number" id="cur" value="3" min="0" step="0.1"> /
-            <input type="number" id="curO" value="15" min="0" step="0.1" style="width:38%"></div>
-          <div><label for="alt">سعر النموذج الأرخص — مدخلة/مخرجة $ لكل مليون توكن</label>
-            <input type="number" id="alt" value="0.3" min="0" step="0.05"> /
-            <input type="number" id="altO" value="1.2" min="0" step="0.05" style="width:38%"></div>
+        <p class="qtitle">١) شكد عندك محادثات (أسئلة زبائن) بالشهر؟</p>
+        <div class="opt-row">
+          <button type="button" class="opt" data-kind="conv" data-value="500">قليلة<small>500 بالشهر</small></button>
+          <button type="button" class="opt sel" data-kind="conv" data-value="2000">متوسطة<small>2000 بالشهر</small></button>
+          <button type="button" class="opt" data-kind="conv" data-value="10000">هواية<small>10000 بالشهر</small></button>
+        </div>
+        <p class="qtitle">٢) هسه تستعمل نموذج ذكاء…</p>
+        <div class="opt-row">
+          <button type="button" class="opt sel" data-kind="tier" data-value="expensive">غالي<small>نماذج قوية وكبيرة</small></button>
+          <button type="button" class="opt" data-kind="tier" data-value="mid">متوسط<small>توازن بين السعر والقوة</small></button>
+          <button type="button" class="opt" data-kind="tier" data-value="cheap">رخيص<small>خفيفة وسريعة</small></button>
         </div>
         <div class="calc-out">
-          <div class="stat"><span>تكلفتك الحالية / شهر</span><b id="nowOut">—</b></div>
-          <div class="stat"><span>مع النموذج الأرخص / شهر</span><b id="altOut">—</b></div>
-          <div class="stat"><span>التوفير التقديري / سنة</span><b id="saveOut">—</b></div>
+          <div class="stat"><span>تكلفتك هسه / شهر</span><b id="nowOut">—</b></div>
+          <div class="stat"><span>مع نموذج أرخص / شهر</span><b id="altOut">—</b></div>
+          <div class="stat"><span>توفيرك بالسنة تقريباً</span><b id="saveOut">—</b></div>
         </div>
-        <p class="fine">حساب توضيحي خطي من الأرقام المدخلة فقط. تحقق من أسعار المزودين الحالية، وجرّب أي تبديل على عينة حقيقية أولاً.</p>
+        <p id="calcVerdict" class="fine" style="font-size:.98rem;color:var(--text)"></p>
+        <p class="fine">حساب تقريبي للتوضيح: حسبنا كل محادثة بحجم رسائل قصيرة (سؤال + جواب) وبأسعار نموذجية من السوق.
+        الأرقام الحقيقية تعتمد على مزودك — والنسخة الكاملة بالحزمة تحسبها بأسعارك أنت بأداة `cost_audit.py`.</p>
       </div>
     </div>
   </section>
-
 
   <!-- ===== Live demo (browser prototype of agent/smart_agent.py) ===== -->
   <section id="demo">
@@ -331,26 +376,8 @@ var CHECKOUT_LINK = '';
   </div>
 </footer>
 
-<script>
-(function(){
-  var ids = ['req','tin','tout','cur','curO','alt','altO'];
-  function val(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) || v < 0 ? 0 : v; }
-  function money(x){ return '$' + x.toLocaleString('en-US',{maximumFractionDigits:2, minimumFractionDigits:2}); }
-  function calc(){
-    var req = val('req'), tin = val('tin') * req / 1e6, tout = val('tout') * req / 1e6;
-    var now = tin * val('cur') + tout * val('curO');
-    var alt = tin * val('alt') + tout * val('altO');
-    document.getElementById('nowOut').textContent = money(now);
-    document.getElementById('altOut').textContent = money(alt);
-    document.getElementById('saveOut').textContent = money(Math.max(now - alt, 0) * 12);
-  }
-  ids.forEach(function(id){
-    var el = document.getElementById(id);
-    el.addEventListener('input', calc);
-  });
-  calc();
-})();
-</script>
+<!-- simple calculator script is at the end of the page -->
+
 
 <script>
 (function(){
