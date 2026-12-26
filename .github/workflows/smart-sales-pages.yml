@@ -23,9 +23,10 @@ concurrency:
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # NOTE: no job-level `environment:` on purpose. The auto-created
+    # github-pages environment only allows the default branch (dev), which
+    # rejects runs from this branch. actions/deploy-pages performs the
+    # deployment itself; the page URL is printed in the step output.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
