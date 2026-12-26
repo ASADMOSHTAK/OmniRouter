@@ -292,7 +292,13 @@
   <section id="checkout">
     <div class="wrap">
       <h2>إتمام الطلب</h2>
-      <p class="lead">اختر باقتك بالأعلى وستنتقل هنا لإتمام الدفع الآمن عبر بوابة الدفع.</p>
+      <p class="lead">الطريقة الأولى والأسهل: الدفع المحلي على رقم الشغل (زين كاش / فاست باي) ثم تأكيد واتساب. وتوجد أيضاً بوابة دفع إلكتروني بالأسفل.</p>
+      <div class="checkout-box" id="manualPay" style="display:none;margin-top:16px">
+        <p><b>الدفع المحلي داخل العراق — الطريقة الأولى</b></p>
+        <p>ادفع على الرقم <b><span dir="ltr" id="payNumber"></span></b> عبر ZainCash أو FastPay أو حوالة بنكية على نفس الرقم،
+        ثم أرسل لقطة الوصل على واتساب وسنرسل لك ملف الحزمة فوراً.</p>
+        <p><a class="btn" id="waOrderBtn" href="#checkout" target="_blank" rel="noopener">أطلب عبر واتساب</a></p>
+      </div>
       <div class="checkout-box">
         <p><b>جاهز تطلب؟</b></p>
         <p>اختر الباقة المناسبة من قسم الباقات بالأعلى، وإتمام الدفع يتم عبر بوابة دفع آمنة.
@@ -300,12 +306,7 @@
         <p>عندك سؤال قبل الشراء؟ جرّب المندوب الذكي بالأعلى —
         إذا جاوبك صح على أسئلة محلك، فهذا هو المنتج نفسه.</p>
       </div>
-      <div class="checkout-box" id="manualPay" style="display:none;margin-top:16px">
-        <p><b>الدفع المحلي داخل العراق</b></p>
-        <p>ادفع على الرقم <b><span dir="ltr" id="payNumber"></span></b> عبر ZainCash أو FastPay أو حوالة بنكية على نفس الرقم،
-        ثم أرسل لقطة الوصل على واتساب وسنرسل لك ملف الحزمة فوراً.</p>
-        <p><a class="btn" id="waOrderBtn" href="#checkout" target="_blank" rel="noopener">أطلب عبر واتساب</a></p>
-      </div></div>
+      </div>
     </div>
   </section>
 </main>
@@ -436,6 +437,10 @@ var PAYMENT_PHONE = '';
     var msg = 'مرحباً، أريد شراء حزمة المندوب الذكي. سأرسل لقطة الوصل الآن.';
     wa.setAttribute('href', 'https://wa.me/' + intl + '?text=' + encodeURIComponent(msg));
   }
+  /* الطريقة الأولى لها الأولوية: أزرار الشراء توجّه لبلوك الدفع المحلي */
+  Array.prototype.forEach.call(document.querySelectorAll('.buy-btn'), function(btn){
+    btn.setAttribute('href', '#manualPay');
+  });
 })();
 
 /* ===== Simple calculator: tap answers OR type your own number ===== */

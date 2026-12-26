@@ -151,6 +151,11 @@ class SiteStructureTests(unittest.TestCase):
         self.assertIn("var PAYMENT_PHONE", self.html)
         self.assertIn('id="waOrderBtn"', self.html)
 
+    def test_manual_pay_is_first(self):
+        # Method 1 (local payment) must appear before the gateway box.
+        self.assertLess(self.html.index('id="manualPay"'), self.html.index("جاهز تطلب؟"))
+        self.assertIn("الطريقة الأولى", self.html)
+
     def test_preset_buttons_exist(self):
         self.assertIn('data-kind="conv"', self.html)
         self.assertIn('data-kind="tier"', self.html)
