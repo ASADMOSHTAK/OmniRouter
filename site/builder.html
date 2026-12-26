@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اصنع أكلك بنفسك — جتر جكن فرع البصرة 🧑‍🍳</title>
+  <meta name="description" content="اصنع برغرك بنفسك: شوف البرغر قدامك وضيف المكونات من اللي متوفر بجتر جكن البصرة، والسعر يتحدث مباشر." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=El+Messiri:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+  <header class="site-header" id="hdr">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img class="logo-img" src="assets/img/food/logo.webp" alt="شعار جتر جكن" />
+        <span class="logo-text"><b>جتر جكن</b><span>JATR JAKAN</span></span>
+      </a>
+      <nav class="nav-links" id="navlinks">
+        <a href="index.html">الرئيسية</a>
+        <a href="menu.html">المنيو</a>
+        <a href="builder.html" class="active">اصنع أكلك</a>
+        <a href="about.html">عن المطعم</a>
+        <a href="contact.html">تواصل وطلب</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="menu.html" class="btn btn-primary">المنيو 📜</a>
+        <button class="nav-toggle" id="navToggle" aria-label="القائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="menu-hero">
+    <div class="container">
+      <h1>🧑‍🍳 اصنع أكلك بنفسك</h1>
+      <p>البرغر يطلع قدامك… تختار المكونات من اللي متوفر بجتر جكن البصرة، والسعر يتحدث مباشر!</p>
+    </div>
+  </section>
+
+  <section style="padding-top:46px;">
+    <div class="container">
+      <div class="builder-wrap">
+
+        <!-- STAGE -->
+        <div class="builder-stage">
+          <p class="stage-title">🍽️ طبقك أمامك</p>
+          <div class="creation-name" id="creationName">برغرك السري 🍔</div>
+          <div class="burger-stack" id="stack">
+            <div class="layer l-bun-bottom"></div>
+            <div class="layer l-bun-top"></div>
+          </div>
+          <div class="price-tag">
+            <span class="lbl">السعر الإجمالي</span>
+            <span class="val"><span id="priceVal">2,000</span> د.ع</span>
+          </div>
+        </div>
+
+        <!-- PANEL -->
+        <div class="builder-panel">
+          <div class="opt-group">
+            <h4><span class="dot"></span> 1. سمّي برغرك</h4>
+            <input id="nameInput" type="text" placeholder="مثال: برغر البصرة الخارق" style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-family:inherit;font-size:1rem;" />
+            <p class="note">نولد لك اسم تلقائي حسب المكونات — تگدر تعدله.</p>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 2. نوع الصمون</h4>
+            <div class="chips" data-single="bun">
+              <button class="chip on" data-id="bun_plain" data-price="0" data-label="صمون عادي">🥖 <span>صمون عادي</span></button>
+              <button class="chip" data-id="bun_sesame" data-price="500" data-label="صمون سيسمي">⚪ <span>سيسمي</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="bun_whole" data-price="500" data-label="صمون كامل">🌾 <span>كامل</span> <span class="p">+500</span></button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 3. البروتين (تگدر تختار أكثر من واحد)</h4>
+            <div class="chips" data-multi="protein">
+              <button class="chip" data-id="p_beef" data-price="4000" data-label="شريحة لحم" data-cat="protein" data-layer="patty" data-name="لحم">🥩 <span>شريحة لحم</span> <span class="p">+4,000</span></button>
+              <button class="chip" data-id="p_chicken" data-price="3500" data-label="دجاج مقرمش" data-cat="protein" data-layer="chicken" data-name="دجاج">🍗 <span>دجاج مقرمش</span> <span class="p">+3,500</span></button>
+              <button class="chip" data-id="p_doner" data-price="4000" data-label="دونر لحم" data-cat="protein" data-layer="patty" data-name="دونر">🌯 <span>دونر لحم</span> <span class="p">+4,000</span></button>
+              <button class="chip" data-id="p_donerc" data-price="3500" data-label="دونر دجاج" data-cat="protein" data-layer="chicken" data-name="دونر دجاج">🌯 <span>دونر دجاج</span> <span class="p">+3,500</span></button>
+              <button class="chip" data-id="p_shaw" data-price="4500" data-label="شاورما لحم" data-cat="protein" data-layer="patty" data-name="شاورما">🌯 <span>شاورما لحم</span> <span class="p">+4,500</span></button>
+              <button class="chip" data-id="p_shawc" data-price="4000" data-label="شاورما دجاج" data-cat="protein" data-layer="chicken" data-name="شاورما دجاج">🌯 <span>شاورما دجاج</span> <span class="p">+4,000</span></button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 4. الجبن</h4>
+            <div class="chips" data-multi="cheese">
+              <button class="chip" data-id="c_cheddar" data-price="500" data-label="جبن شيدر" data-cat="cheese" data-layer="cheese" data-name="شيدر">🧀 <span>شيدر</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="c_mozz" data-price="700" data-label="موزاريلا" data-cat="cheese" data-layer="cheese" data-name="موزاريلا">🧀 <span>موزاريلا</span> <span class="p">+700</span></button>
+              <button class="chip" data-id="c_swiss" data-price="800" data-label="جبن سويسري" data-cat="cheese" data-layer="cheese" data-name="سويسري">🧀 <span>سويسري</span> <span class="p">+800</span></button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 5. خضار</h4>
+            <div class="chips" data-multi="veg">
+              <button class="chip" data-id="v_lettuce" data-price="300" data-label="خس" data-cat="veg" data-layer="lettuce" data-name="خس">🥬 <span>خس</span> <span class="p">+300</span></button>
+              <button class="chip" data-id="v_tomato" data-price="300" data-label="طماطم" data-cat="veg" data-layer="tomato" data-name="طماطم">🍅 <span>طماطم</span> <span class="p">+300</span></button>
+              <button class="chip" data-id="v_onion" data-price="300" data-label="بصل" data-cat="veg" data-layer="onion" data-name="بصل">🧅 <span>بصل</span> <span class="p">+300</span></button>
+              <button class="chip" data-id="v_pickle" data-price="300" data-label="مخلل" data-cat="veg" data-layer="pickle" data-name="مخلل">🥒 <span>مخلل</span> <span class="p">+300</span></button>
+              <button class="chip" data-id="v_mush" data-price="500" data-label="فطر" data-cat="veg" data-layer="mushroom" data-name="فطر">🍄 <span>فطر</span> <span class="p">+500</span></button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 6. الصوصات</h4>
+            <div class="chips" data-multi="sauce">
+              <button class="chip" data-id="s_garlic" data-price="500" data-label="ثومية" data-cat="sauce" data-layer="sauce garlic" data-name="ثومية">🧄 <span>ثومية</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="s_spicy" data-price="500" data-label="سبايسي" data-cat="sauce" data-layer="sauce spicy" data-name="سبايسي">🌶️ <span>سبايسي</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="s_bbq" data-price="500" data-label="باربكيو" data-cat="sauce" data-layer="sauce bbq" data-name="باربكيو">🍖 <span>باربكيو</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="s_special" data-price="700" data-label="صلصة خاصة" data-cat="sauce" data-layer="sauce special" data-name="خاصة">✨ <span>خاصة</span> <span class="p">+700</span></button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <h4><span class="dot"></span> 7. إضافات</h4>
+            <div class="chips" data-multi="extra">
+              <button class="chip" data-id="e_egg" data-price="500" data-label="بيض" data-cat="extra" data-layer="egg" data-name="بيض">🍳 <span>بيض</span> <span class="p">+500</span></button>
+              <button class="chip" data-id="e_bacon" data-price="1000" data-label="بيكون" data-cat="extra" data-layer="bacon" data-name="بيكون">🥓 <span>بيكون</span> <span class="p">+1,000</span></button>
+            </div>
+          </div>
+
+          <div class="builder-actions">
+            <button class="btn btn-dark" id="resetBtn">🔄 إعادة</button>
+            <button class="btn btn-primary" id="orderBtn">أرسل طلبي واتساب 💬</button>
+          </div>
+          <p class="note" style="text-align:center;">الطلب يوصل عبر واتساب فرع البصرة مباشرة 🚀</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" style="color:#fff;">
+          <span class="logo-mark">🍔</span>
+          <span class="logo-text"><b style="color:#fff;">جتر جكن</b><span>JATR JAKAN · البصرة</span></span>
+        </a>
+        <p>وكالة تركية للوجبات السريعة — فرع البصرة.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/chitir_chicken_basrah/" target="_blank" rel="noopener">📷</a>
+          <a href="https://www.facebook.com/chitirchickeniraq/" target="_blank" rel="noopener">📘</a>
+          <a href="https://wa.me/9647855446610" target="_blank" rel="noopener">💬</a>
+        </div>
+      </div>
+      <div><h4>روابط سريعة</h4><a href="index.html">الرئيسية</a><a href="menu.html">المنيو</a><a href="builder.html">اصنع أكلك</a><a href="about.html">عن المطعم</a><a href="contact.html">تواصل وطلب</a></div>
+      <div><h4>الأصناف</h4><a href="menu.html">🍔 البرغر</a><a href="menu.html">🍕 البيتزا</a><a href="menu.html">🍟 البطاطا</a><a href="menu.html">🥤 الصوصات</a></div>
+      <div><h4>فرع البصرة</h4><a href="contact.html">📍 حي الخضراء، تقاطع الجمهورية مقابل ريان سنتر</a><a href="tel:07855446610">📞 07855446610</a><a href="tel:07755446610">📞 07755446610</a></div>
+    </div>
+    <div class="container footer-bottom">© <span id="year"></span> جتر جكن · فرع البصرة — جميع الحقوق محفوظة.</div>
+  </footer>
+
+  <a href="builder.html" class="fab">🛒 اصنع طلبك <span class="cart-count">★</span></a>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/builder.js"></script>
+</body>
+</html>

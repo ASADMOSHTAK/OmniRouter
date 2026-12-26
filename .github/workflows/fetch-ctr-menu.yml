@@ -1,0 +1,64 @@
+name: Fetch CTR menu assets
+
+# Downloads the official menu images from ctr-chicken.net (the restaurant's
+# own online-menu site) into site/assets/img/menu/ so the local Basra-branch
+# site can use the real dish photos. Triggered by pushing a change to
+# .github/trigger-ctr-fetch.txt on this branch (or manually).
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/232fa3c1-omnirouter]
+    paths:
+      - ".github/trigger-ctr-fetch.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ctr-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Discover and download menu assets
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+          curl -fsSL -A "$UA" https://ctr-chicken.net/menu/ -o /tmp/page.html
+          # every referenced image under menu/assets/
+          grep -oE 'assets/[A-Za-z0-9._-]+\.(webp|jpg|jpeg|png|svg|avif)' /tmp/page.html | sort -u > /tmp/list.txt
+          echo "Discovered $(wc -l < /tmp/list.txt) assets:"
+          cat /tmp/list.txt
+          mkdir -p site/assets/img/menu
+          ok=0; fail=0
+          while read -r rel; do
+            name="$(basename "$rel")"
+            if curl -fsSL -A "$UA" --retry 2 -o "site/assets/img/menu/$name" "https://ctr-chicken.net/menu/$rel"; then
+              ok=$((ok+1))
+            else
+              echo "FAIL $name"
+              rm -f "site/assets/img/menu/$name"
+              fail=$((fail+1))
+            fi
+          done < /tmp/list.txt
+          echo "downloaded=$ok failed=$fail"
+          # sanity: no zero-byte or HTML-error files
+          find site/assets/img/menu -type f -size -1k -print
+
+      - name: Commit fetched assets
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add site/assets/img/menu
+          if git diff --cached --quiet; then
+            echo "No new assets."
+          else
+            git commit -m "assets: fetch official CTR menu images from ctr-chicken.net"
+            git push
+          fi
