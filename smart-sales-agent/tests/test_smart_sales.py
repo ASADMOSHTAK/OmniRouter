@@ -109,5 +109,14 @@ class WebhookExtractTests(unittest.TestCase):
         self.assertEqual(sender, "9647700000000")
 
 
+class TelegramExtractTests(unittest.TestCase):
+    def test_extracts_chat_and_text(self):
+        tg = load("telegram_connector", "agent/telegram_connector.py")
+        upd = {"update_id": 7, "message": {
+            "from": {"first_name": "علي"}, "chat": {"id": 123}, "text": "بكم السعر؟"}}
+        self.assertEqual(tg.extract_update(upd), ("123", "علي", "بكم السعر؟"))
+        self.assertIsNone(tg.extract_update({"update_id": 8}))  # no message -> ignored
+
+
 if __name__ == "__main__":
     unittest.main()

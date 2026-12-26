@@ -1,0 +1,30 @@
+{
+  "name": "المندوب الذكي — SmartSales",
+  "short_name": "المندوب الذكي",
+  "description": "مندوب مبيعات ذكي يرد على زبائنك ٢٤ ساعة — جرّبه من تلفونك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
