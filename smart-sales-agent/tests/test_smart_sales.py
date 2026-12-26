@@ -146,6 +146,11 @@ class SiteStructureTests(unittest.TestCase):
     def test_custom_number_input_exists(self):
         self.assertIn('id="convCustom"', self.html)
 
+    def test_manual_pay_block_and_variable_exist(self):
+        self.assertIn('id="manualPay"', self.html)
+        self.assertIn("var PAYMENT_PHONE", self.html)
+        self.assertIn('id="waOrderBtn"', self.html)
+
     def test_preset_buttons_exist(self):
         self.assertIn('data-kind="conv"', self.html)
         self.assertIn('data-kind="tier"', self.html)

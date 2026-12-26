@@ -15,9 +15,10 @@
 <title>المندوب الذكي — SmartSales OS | حزمة جاهزة لمندوب مبيعات ذكي لنشاطك</title>
 <meta name="description" content="حزمة عربية جاهزة: ابنِ مندوب ذكي يرد ٢٤ ساعة على زبائنك، يتابع الـleads، ويجهّز الحجوزات — بقوالب n8n وأداة تدقيق تكلفة نماذج وبوابة موحّدة.">
 <!-- ============================================================
-     CHECKOUT_LINK: الصق رابط الدفع الحقيقي بمكان واحد فقط —
-     متغير CHECKOUT_LINK بسكربت نهاية الصفحة (آخر سكربت قبل إغلاق الصفحة).
-     إذا كان فارغاً، أزرار الشراء توجّه لقسم #checkout بالأسفل.
+     الدفع بمكان واحد فقط بسكربت نهاية الصفحة:
+     CHECKOUT_LINK = رابط بوابة الدفع (Gumroad وغيره)، أو
+     PAYMENT_PHONE = رقم الدفع المحلي العام (زين كاش/فاست باي) لطريقة الواتساب اليدوية.
+     إذا كانا فارغين، أزرار الشراء توجّه لقسم #checkout بالأسفل.
      ============================================================ -->
 <style>
   :root{
@@ -298,6 +299,12 @@
         بعد الدفع يصلك رابط تنزيل الحزمة فوراً.</p>
         <p>عندك سؤال قبل الشراء؟ جرّب المندوب الذكي بالأعلى —
         إذا جاوبك صح على أسئلة محلك، فهذا هو المنتج نفسه.</p>
+      </div>
+      <div class="checkout-box" id="manualPay" style="display:none;margin-top:16px">
+        <p><b>الدفع المحلي داخل العراق</b></p>
+        <p>ادفع على الرقم <b><span dir="ltr" id="payNumber"></span></b> عبر ZainCash أو FastPay أو حوالة بنكية على نفس الرقم،
+        ثم أرسل لقطة الوصل على واتساب وسنرسل لك ملف الحزمة فوراً.</p>
+        <p><a class="btn" id="waOrderBtn" href="#checkout" target="_blank" rel="noopener">أطلب عبر واتساب</a></p>
       </div></div>
     </div>
   </section>
@@ -402,6 +409,9 @@
 <script>
 /* ===== CHECKOUT_LINK: ضع رابط الدفع هنا بمكان واحد فقط ===== */
 var CHECKOUT_LINK = '';
+/* رقم الدفع المحلي العام (زين كاش/فاست باي) — اتركه فارغاً '' إذا لم تستخدم الدفع اليدوي.
+   مثال: var PAYMENT_PHONE = '07701234567'; */
+var PAYMENT_PHONE = '';
 (function(){
   if(!CHECKOUT_LINK){ return; }
   Array.prototype.forEach.call(document.querySelectorAll('.buy-btn'), function(btn){
@@ -410,6 +420,22 @@ var CHECKOUT_LINK = '';
     btn.setAttribute('target', '_blank');
     btn.setAttribute('rel', 'noopener');
   });
+})();
+
+/* ===== Manual local payment (ZainCash/FastPay + WhatsApp) ===== */
+(function(){
+  if(!PAYMENT_PHONE){ return; }
+  var digits = String(PAYMENT_PHONE).replace(/\D/g, '');
+  var intl = digits.indexOf('964') === 0 ? digits : (digits.charAt(0) === '0' ? '964' + digits.slice(1) : digits);
+  var box = document.getElementById('manualPay');
+  if(box){ box.style.display = ''; }
+  var num = document.getElementById('payNumber');
+  if(num){ num.textContent = PAYMENT_PHONE; }
+  var wa = document.getElementById('waOrderBtn');
+  if(wa){
+    var msg = 'مرحباً، أريد شراء حزمة المندوب الذكي. سأرسل لقطة الوصل الآن.';
+    wa.setAttribute('href', 'https://wa.me/' + intl + '?text=' + encodeURIComponent(msg));
+  }
 })();
 
 /* ===== Simple calculator: tap answers OR type your own number ===== */
