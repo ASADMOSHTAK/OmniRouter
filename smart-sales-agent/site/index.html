@@ -16,64 +16,7 @@
 <meta name="description" content="حزمة عربية جاهزة: ابنِ مندوب ذكي يرد ٢٤ ساعة على زبائنك، يتابع الـleads، ويجهّز الحجوزات — بقوالب n8n وأداة تدقيق تكلفة نماذج وبوابة موحّدة.">
 <!-- ============================================================
      CHECKOUT_LINK: الصق رابط الدفع الحقيقي بمكان واحد فقط —
-     متغير CHECKOUT_LINK بسكربت نهاية الصفحة (قبل 
-<script>
-/* ===== CHECKOUT_LINK — الصق رابط الدفع هنا بمكان واحد فقط =====
-   مثال: var CHECKOUT_LINK = 'https://your-store.example/smart-sales-pro';
-   يُفضّل استخدام رابط لكل باقة عبر ?plan=starter|pro|agency إن دعمته بوابتك.
-   اتركه فارغاً "" وستبقى الأزرار توجّه لقسم #checkout. */
-var CHECKOUT_LINK = '';
-(function(){
-  if(!CHECKOUT_LINK){ return; }
-  document.querySelectorAll('.buy-btn').forEach(function(btn){
-    var plan = btn.getAttribute('data-plan');
-    btn.setAttribute('href', plan ? (CHECKOUT_LINK + '?plan=' + plan) : CHECKOUT_LINK);
-    btn.setAttribute('target', '_blank');
-    btn.setAttribute('rel', 'noopener');
-  });
-})();
-</script>
-
-<script>
-/* Simple calculator: tap 2 answers, get the numbers. Preset prices are
-   $ per 1M tokens [input, output] for 3 tiers; each conversation is
-   assumed ~800 in + ~300 out. The full tool (cost_audit.py) uses your
-   real provider prices. */
-(function(){
-  var conv = 2000, tier = 'expensive';
-  var PRICES = { expensive:[3,15], mid:[1.25,5], cheap:[0.3,1.2] };
-  function money(x){ return '$' + x.toLocaleString('en-US',{maximumFractionDigits:2, minimumFractionDigits:2}); }
-  function cost(pr){ return conv * (800/1e6*pr[0] + 300/1e6*pr[1]); }
-  function calc(){
-    var now = cost(PRICES[tier]), alt = cost(PRICES.cheap);
-    var year = Math.max(now-alt, 0) * 12;
-    document.getElementById('nowOut').textContent = money(now);
-    document.getElementById('altOut').textContent = money(alt);
-    document.getElementById('saveOut').textContent = money(year);
-    var v = document.getElementById('calcVerdict');
-    if(tier === 'cheap'){
-      v.textContent = 'أنت أصلاً على نموذج رخيص — ممتاز، كلفة تشغيلك قليلة.';
-    } else {
-      v.textContent = 'تقدر توفر حوالي ' + money(year) + ' بالسنة إذا بدّلت لنموذج أرخص — بس جرّب على عيّنة من أسئلتك الحقيقية أولاً.';
-    }
-  }
-  document.querySelectorAll('.opt').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var sibs = btn.parentNode.querySelectorAll('.opt');
-      sibs.forEach(function(b){ b.classList.remove('sel'); });
-      btn.classList.add('sel');
-      if(btn.getAttribute('data-kind') === 'conv'){
-        conv = parseInt(btn.getAttribute('data-value'), 10) || 0;
-      } else {
-        tier = btn.getAttribute('data-value');
-      }
-      calc();
-    });
-  });
-  calc();
-})();
-</script>
-</body>).
+     متغير CHECKOUT_LINK بسكربت نهاية الصفحة (آخر سكربت قبل إغلاق الصفحة).
      إذا كان فارغاً، أزرار الشراء توجّه لقسم #checkout بالأسفل.
      ============================================================ -->
 <style>
@@ -160,6 +103,9 @@ var CHECKOUT_LINK = '';
   .opt small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
   .opt.sel{border:2px solid var(--accent);color:var(--accent);font-weight:800}
   .qtitle{text-align:center;font-weight:800;font-size:1.08rem;margin:6px 0 0}
+
+  .custom-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:2px 0 10px}
+  .custom-row input{width:160px;text-align:center}
 </style>
 </head>
 <body>
@@ -228,6 +174,11 @@ var CHECKOUT_LINK = '';
           <button type="button" class="opt" data-kind="conv" data-value="500">قليلة<small>500 بالشهر</small></button>
           <button type="button" class="opt sel" data-kind="conv" data-value="2000">متوسطة<small>2000 بالشهر</small></button>
           <button type="button" class="opt" data-kind="conv" data-value="10000">هواية<small>10000 بالشهر</small></button>
+        </div>
+        <div class="custom-row">
+          <label for="convCustom">أو اكتب رقمك أنت:</label>
+          <input type="number" id="convCustom" inputmode="numeric" min="0" placeholder="مثال: 3500">
+          <span>محادثة بالشهر</span>
         </div>
         <p class="qtitle">٢) هسه تستعمل نموذج ذكاء…</p>
         <div class="opt-row">
@@ -445,6 +396,69 @@ var CHECKOUT_LINK = '';
   btn.addEventListener('click', send);
   inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ send(); } });
   add('هلا! أنا مندوب مطعم النخلة التجريبي. اسألني عن الأسعار أو الدوام أو الحجز.', false);
+})();
+</script>
+
+<script>
+/* ===== CHECKOUT_LINK: ضع رابط الدفع هنا بمكان واحد فقط ===== */
+var CHECKOUT_LINK = '';
+(function(){
+  if(!CHECKOUT_LINK){ return; }
+  Array.prototype.forEach.call(document.querySelectorAll('.buy-btn'), function(btn){
+    var plan = btn.getAttribute('data-plan');
+    btn.setAttribute('href', plan ? (CHECKOUT_LINK + '?plan=' + plan) : CHECKOUT_LINK);
+    btn.setAttribute('target', '_blank');
+    btn.setAttribute('rel', 'noopener');
+  });
+})();
+
+/* ===== Simple calculator: tap answers OR type your own number ===== */
+(function(){
+  var conv = 2000, tier = 'expensive';
+  var PRICES = { expensive:[3,15], mid:[1.25,5], cheap:[0.3,1.2] };
+  function money(x){ return '$' + x.toLocaleString('en-US',{maximumFractionDigits:2, minimumFractionDigits:2}); }
+  function cost(pr){ return conv * (800/1e6*pr[0] + 300/1e6*pr[1]); }
+  function setText(id, txt){ var el = document.getElementById(id); if(el){ el.textContent = txt; } }
+  function calc(){
+    var now = cost(PRICES[tier]), alt = cost(PRICES.cheap);
+    var year = Math.max(now-alt, 0) * 12;
+    setText('nowOut', money(now));
+    setText('altOut', money(alt));
+    setText('saveOut', money(year));
+    if(tier === 'cheap'){
+      setText('calcVerdict', 'أنت أصلاً على نموذج رخيص — ممتاز، كلفة تشغيلك قليلة.');
+    } else {
+      setText('calcVerdict', 'تقدر توفر حوالي ' + money(year) + ' بالسنة إذا بدّلت لنموذج أرخص — بس جرّب على عيّنة من أسئلتك الحقيقية أولاً.');
+    }
+  }
+  function selectOnly(btn){
+    var sibs = btn.parentNode.querySelectorAll('.opt');
+    Array.prototype.forEach.call(sibs, function(b){ b.classList.remove('sel'); });
+    btn.classList.add('sel');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(btn){
+    btn.addEventListener('click', function(){
+      selectOnly(btn);
+      var custom = document.getElementById('convCustom');
+      if(btn.getAttribute('data-kind') === 'conv'){
+        conv = parseInt(btn.getAttribute('data-value'), 10) || 0;
+        if(custom){ custom.value = ''; }
+      } else {
+        tier = btn.getAttribute('data-value');
+      }
+      calc();
+    });
+  });
+  var custom = document.getElementById('convCustom');
+  if(custom){
+    custom.addEventListener('input', function(){
+      var v = parseFloat(custom.value);
+      conv = (isNaN(v) || v < 0) ? 0 : v;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kind="conv"]'), function(b){ b.classList.remove('sel'); });
+      calc();
+    });
+  }
+  calc();
 })();
 </script>
 </body>

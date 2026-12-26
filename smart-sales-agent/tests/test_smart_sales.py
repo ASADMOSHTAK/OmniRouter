@@ -131,5 +131,25 @@ class SimplePriceTests(unittest.TestCase):
         self.assertEqual(sp.calculate(2000, "cheap")["saving_year"], 0.0)
 
 
+class SiteStructureTests(unittest.TestCase):
+    """Regression: calculator scripts must not be trapped inside the top
+    HTML comment (they were inserted at the first '</body>' literal, which
+    was inside that comment — so taps did nothing)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+
+    def test_no_script_before_style_closes(self):
+        self.assertGreater(self.html.index("<script>"), self.html.index("</style>"))
+
+    def test_custom_number_input_exists(self):
+        self.assertIn('id="convCustom"', self.html)
+
+    def test_preset_buttons_exist(self):
+        self.assertIn('data-kind="conv"', self.html)
+        self.assertIn('data-kind="tier"', self.html)
+
+
 if __name__ == "__main__":
     unittest.main()
