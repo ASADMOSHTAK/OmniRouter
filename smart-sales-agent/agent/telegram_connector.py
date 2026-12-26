@@ -98,8 +98,16 @@ class TelegramBot:
         while True:
             try:
                 offset, _sent = self.poll_once(offset)
+            except urllib.error.HTTPError as exc:
+                if exc.code in (401, 404):
+                    print("خطأ: التوكن مو صحيح أو البوت محذوف/ملغي. "
+                          "انسخ التوكن من جديد من رسالة BotFather وتأكد ما بيه مسافة زايدة.")
+                    return
+                print(f"network hiccup (HTTP {exc.code}); retrying in 3s...", flush=True)
+                import time
+                time.sleep(3)
             except urllib.error.URLError as exc:
-                print(f"network hiccup ({exc}); retrying in 3s...", flush=True)
+                print(f"network hiccup ({exc.reason}); retrying in 3s...", flush=True)
                 import time
                 time.sleep(3)
 
@@ -124,9 +132,18 @@ def main(argv=None):
 
     bot = TelegramBot(args.token, profile)
     if args.once:
-        res = bot.call("getUpdates", {"offset": 0, "timeout": 0}, timeout=15)
-        me = res.get("result") and None
-        print("token OK, Telegram reachable. Updates visible:", res.get("ok"))
+        try:
+            res = bot.call("getUpdates", {"offset": 0, "timeout": 0}, timeout=15)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 404):
+                print("التوكن مو صحيح أو البوت ملغي. انسخ التوكن من جديد من BotFather.")
+            else:
+                print(f"خطأ من تيليجرام: HTTP {exc.code}")
+            return 2
+        except urllib.error.URLError as exc:
+            print(f"ما وصل لتيليجرام (الإنترنت؟): {exc.reason}")
+            return 2
+        print("تمام ✓ التوكن صحيح وتيليجرام يوصل. شغّل الوصلة بدون --once وخليها مفتوحة، وبعدين دز /start لبوتك.")
         return 0
     try:
         bot.serve_forever()
