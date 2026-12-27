@@ -365,15 +365,6 @@ h2.section-title[data-group]::after { content: ""; flex: none; width: 58px; heig
 .socials a:hover { background: var(--brand); transform: translateY(-3px); }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 36px; padding-top: 22px; text-align: center; color: rgba(255,255,255,.6); font-size: .88rem; }
 
-/* ---------- Floating order btn ---------- */
-.fab {
-  position: fixed; bottom: 22px; left: 22px; z-index: 90;
-  background: var(--brand); color: #fff; padding: 14px 22px; border-radius: 999px;
-  box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; font-weight: 700;
-  transition: transform .2s; }
-.fab:hover { transform: translateY(-3px); }
-.fab .cart-count { background: var(--gold); color: var(--charcoal); border-radius: 999px; padding: 1px 9px; font-size: .85rem; }
-
 /* ---------- Animations / reveal ---------- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
 .reveal.in { opacity: 1; transform: none; }
