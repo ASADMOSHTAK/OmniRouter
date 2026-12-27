@@ -1,0 +1,49 @@
+name: Deploy Zeze Studio to GitHub Pages
+
+# Publish Zeze Studio under /zeze-studio/ while preserving the existing
+# SmartSales site at the repository's Pages root.
+on:
+  push:
+    branches:
+      - arena/5e425a37-omnirouter
+    paths:
+      - "zed-studio-website/**"
+      - ".github/workflows/zeze-studio-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Build combined site
+        run: |
+          rm -rf .pages-dist
+          mkdir -p .pages-dist/zeze-studio
+          cp -R smart-sales-agent/site/. .pages-dist/
+          cp -R zed-studio-website/. .pages-dist/zeze-studio/
+          touch .pages-dist/.nojekyll
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .pages-dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
