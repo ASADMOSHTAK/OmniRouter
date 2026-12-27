@@ -1,5 +1,6 @@
 /* =========================================================
    جتر جكن — Builder: اصنع برغرك بنفسك
+   مكونات فوتوغرافية حقيقية تتكدس بشكل واقعي
    ========================================================= */
 (function () {
   const stack = document.getElementById('stack');
@@ -9,17 +10,36 @@
   const orderBtn = document.getElementById('orderBtn');
   const resetBtn = document.getElementById('resetBtn');
 
-  const BASE_PRICE = 2000;            // سعر الصمون العادي الأساس
+  const BASE_PRICE = 2000;             // سعر الصمون العادي الأساس
   const ORDER_PHONE = '9647855446610'; // واتساب فرع البصرة
+  const IMG = 'assets/img/ingredients/';
 
   const CAT_ORDER = ['protein', 'cheese', 'veg', 'sauce', 'extra'];
 
-  // جمع كل المكونات متعددة الاختيار
+  /* مواصفات كل طبقة: الصورة + عرضها نسبة لعرض الستاك + كم تغترس بالطبقة اللي فوقها (% من العرض) */
+  const LAYERS = {
+    bun_top:        { src: IMG + 'top_bun.webp',        wf: 1.02, ov: 15 },
+    bun_bottom:     { src: IMG + 'bottom_bun.webp',     wf: 1.00, ov: 0  },
+    patty:          { src: IMG + 'patty.webp',          wf: 0.94, ov: 12 },
+    chicken:        { src: IMG + 'chicken.webp',        wf: 0.96, ov: 12 },
+    cheese_cheddar: { src: IMG + 'cheese_cheddar.webp', wf: 0.98, ov: 16 },
+    cheese_mozz:    { src: IMG + 'cheese_mozz.webp',    wf: 0.92, ov: 14 },
+    lettuce:        { src: IMG + 'lettuce.webp',        wf: 1.06, ov: 18 },
+    tomato:         { src: IMG + 'tomato.webp',         wf: 0.84, ov: 20 },
+    onion:          { src: IMG + 'onion.webp',          wf: 0.80, ov: 14 },
+    pickle:         { src: IMG + 'pickle.webp',         wf: 0.72, ov: 12 },
+    /* صور مؤقتة — تنضاف صورها الخاصة بأقرب فرصة */
+    mushroom:       { src: IMG + 'patty.webp',          wf: 0.70, ov: 10, tmp: true },
+    sauce_white:    { src: IMG + 'cheese_mozz.webp',    wf: 0.88, ov: 14, tmp: true },
+    sauce_red:      { src: IMG + 'tomato.webp',         wf: 0.86, ov: 16, tmp: true },
+    egg:            { src: IMG + 'cheese_cheddar.webp', wf: 0.86, ov: 12, tmp: true },
+    bacon:          { src: IMG + 'patty.webp',          wf: 0.88, ov: 10, tmp: true },
+  };
+
   const multiChips = Array.from(document.querySelectorAll('.chip[data-cat]'));
   const chipById = {};
   multiChips.forEach((c) => (chipById[c.dataset.id] = c));
 
-  // الصمون (اختيار واحد)
   const bunChips = Array.from(document.querySelectorAll('[data-single="bun"] .chip'));
 
   const state = {
@@ -55,34 +75,42 @@
     return 'برغر ' + parts.join(' و ');
   }
 
-  function renderStack() {
-    // أعد بناء الطبقات: قاع البان + الحشوة + قمة البان
-    stack.innerHTML = '';
-    const bottom = document.createElement('div');
-    bottom.className = 'layer l-bun-bottom';
-    stack.appendChild(bottom);
-
+  /* ترتيب الطبقات داخل البرغر: بروتين → جبن → خضار → صوص → إضافات */
+  function orderedSelected() {
+    const out = [];
     CAT_ORDER.forEach((cat) => {
       state.selected.forEach((id) => {
         const c = chipById[id];
-        if (c.dataset.cat !== cat) return;
-        const layer = document.createElement('div');
-        layer.className = 'layer ' + c.dataset.layer;
-        if (!state.prevIds.has(id)) layer.classList.add('pop');
-        stack.appendChild(layer);
+        if (c.dataset.cat === cat) out.push(c.dataset.layer);
       });
     });
+    return out;
+  }
 
-    const top = document.createElement('div');
-    top.className = 'layer l-bun-top';
-    stack.appendChild(top);
+  function renderStack() {
+    stack.innerHTML = '';
+
+    /* نبني من فوق لتحت: خبز علوي → الطبقات معكوسة → خبز سفلي */
+    const sequence = ['bun_top', ...orderedSelected().reverse(), 'bun_bottom'];
+
+    sequence.forEach((key, i) => {
+      const spec = LAYERS[key];
+      if (!spec) return;
+      const img = document.createElement('img');
+      img.src = spec.src;
+      img.alt = key;
+      img.className = 'layer' + (i === 0 ? ' l-top' : '');
+      img.style.width = (spec.wf * 100).toFixed(1) + '%';
+      if (i > 0 && spec.ov) img.style.marginTop = '-' + spec.ov + '%';
+      if (!state.prevIds.has(key) && i !== 0 && i !== sequence.length - 1) img.classList.add('pop');
+      stack.appendChild(img);
+    });
 
     state.prevIds = new Set(state.selected);
   }
 
   function refresh() {
-    const price = computePrice();
-    priceVal.textContent = fmt(price);
+    priceVal.textContent = fmt(computePrice());
     const autoName = generateName();
     if (!state.nameTouched) {
       nameInput.value = autoName;
@@ -93,7 +121,6 @@
     renderStack();
   }
 
-  // أحداث المكونات المتعددة
   multiChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const id = chip.dataset.id;
@@ -108,7 +135,6 @@
     });
   });
 
-  // أحداث الصمون (اختيار واحد)
   bunChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       bunChips.forEach((c) => c.classList.remove('on'));
@@ -118,13 +144,11 @@
     });
   });
 
-  // تعديل الاسم يدوياً
   nameInput.addEventListener('input', () => {
     state.nameTouched = true;
     creationName.textContent = nameInput.value || generateName();
   });
 
-  // إعادة
   resetBtn.addEventListener('click', () => {
     state.selected.clear();
     state.nameTouched = false;
@@ -135,7 +159,6 @@
     refresh();
   });
 
-  // إرسال الطلب واتساب
   orderBtn.addEventListener('click', () => {
     const name = (nameInput.value || generateName()).trim();
     const bun = getBunChip();
@@ -164,6 +187,5 @@
     return { protein: 'البروتين', cheese: 'الجبن', veg: 'خضار', sauce: 'صوصات', extra: 'إضافات' }[cat] || cat;
   }
 
-  // أول عرض
   refresh();
 })();
