@@ -19,7 +19,7 @@
   /* مواصفات كل طبقة: الصورة + عرضها نسبة لعرض الستاك + كم تغترس بالطبقة اللي فوقها (% من العرض) */
   const LAYERS = {
     bun_top:        { src: IMG + 'top_bun.webp',        wf: 1.02, ov: 15 },
-    bun_bottom:     { src: IMG + 'bottom_bun.webp',     wf: 1.00, ov: 0  },
+    bun_bottom:     { src: IMG + 'bottom_bun.webp',     wf: 1.00, ov: 8  },
     patty:          { src: IMG + 'patty.webp',          wf: 0.94, ov: 12 },
     chicken:        { src: IMG + 'chicken.webp',        wf: 0.96, ov: 12 },
     cheese_cheddar: { src: IMG + 'cheese_cheddar.webp', wf: 0.98, ov: 16 },
@@ -99,15 +99,32 @@
       const img = document.createElement('img');
       img.src = spec.src;
       img.alt = key;
-      img.className = 'layer' + (i === 0 ? ' l-top' : '');
+      img.className = 'layer' + (i === 0 ? ' l-top' : '') + (i === sequence.length - 1 ? ' l-bottom' : '');
       img.style.width = (spec.wf * 100).toFixed(1) + '%';
-      if (i > 0 && spec.ov) img.style.marginTop = '-' + spec.ov + '%';
+      /* الخبز العلوي يغطي الكل، والطبقات ترتفع بالترتيب، والخبز السفلي تحت الكل */
+      img.style.zIndex = i === 0 ? '50' : i === sequence.length - 1 ? '0' : String(i);
+
+      /* تداخل بكسلي دقيق: كل طبقة تغترس بنسبة محددة من عرض الستاك */
+      const applyMargin = () => {
+        const w = stack.clientWidth || 320;
+        if (i > 0 && spec.ov) img.style.marginTop = '-' + Math.round((spec.ov / 100) * w) + 'px';
+      };
+      applyMargin();
+      if (!img.complete) img.addEventListener('load', applyMargin, { once: true });
+
       if (!state.prevIds.has(key) && i !== 0 && i !== sequence.length - 1) img.classList.add('pop');
       stack.appendChild(img);
     });
 
     state.prevIds = new Set(state.selected);
   }
+
+  /* إعادة حساب التداخل عند تغيير حجم الشاشة */
+  let resizeT;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(renderStack, 120);
+  });
 
   function refresh() {
     priceVal.textContent = fmt(computePrice());
