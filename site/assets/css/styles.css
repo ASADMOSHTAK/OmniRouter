@@ -248,6 +248,13 @@ section { padding: 84px 0; }
 .tag.tag-meat { background: #efe7d8; color: #8a5a2b; border-color: #e0d0b5; }
 .price .from { font-style: normal; font-size: .7rem; color: var(--muted); font-weight: 600; margin-inline-end: 4px; }
 
+/* ---------- Compact hero (menu-first layout) ---------- */
+.hero-compact { text-align: center; padding: 44px 0 26px; }
+.hero-compact h1 { font-size: clamp(1.9rem, 4.6vw, 2.9rem); margin: 14px auto 10px; }
+.hero-compact .lead { max-width: 640px; margin-inline: auto; }
+.hero-compact .hero-actions { justify-content: center; margin-top: 18px; }
+.hero-compact .hero-stats { justify-content: center; margin-top: 20px; }
+
 /* ---------- Menu category headers ---------- */
 h2.section-title[data-group] { display: flex; align-items: center; gap: 12px; }
 h2.section-title[data-group]::after { content: ""; flex: none; width: 58px; height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--brand), var(--gold)); }
